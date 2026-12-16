@@ -13,7 +13,7 @@ Round 11 over round 10:
 - **DeadMaus, an original arcade game** (`js/arcade.js`): the cabinet runs its demo and opens `#arcade` to play. Not a ROM: owning a cartridge doesn't cover putting the game on a public site.
 - Pegboard: every controller is a real 3D model now (the Game Boy Advance is his photo on a solid body).
 - The "Play a record" label is gone. Hovering over the turntables lights the shelf and shows the hand. Play music in the header still works.
-- **Music:** OMA's own YouTube video (`MIX`) with Jason's 33-song list, which jumps to each song (`js/tube.js`). YouTube may show ads and its player stays visible. Doesn't start on entry on the public site.
+- **Music:** OMA's own YouTube video (`MIX`) with Jason's 33-song list, which jumps to each song (`js/tube.js`). On the live site YouTube showed an ad on almost every start and some skips; the player says so, keeps the chosen song, and always goes silent when closed. Doesn't start on entry on the public site.
 
 Round 10 over round 9:
 - **Entrance:** a grungy alley door (no branding outside, Jason's call) replaces the title screen. Click it and it swings open on the live loft, about 3 seconds, with Skip. Matches the visitor's time of day; the bulb flickers at night and sunset. His name shows for a few seconds once inside. Code in `js/alley.js`, pictures in `img/alley/`.

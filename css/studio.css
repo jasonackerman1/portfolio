@@ -78,6 +78,7 @@ body.leaving #loft,body.reading #loft{filter:blur(26px) brightness(.6);transform
 .deck .btn{background:#232428}
 .deck .btn:hover{background:var(--paper)}
 .deck .btn-go{background:var(--lime);color:#0b0d05;min-width:88px;justify-content:center}
+.ad-note{margin-top:8px;color:var(--lime);font-size:.9375rem;line-height:1.35}
 .clock{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:6px}
 .vol{display:flex;align-items:center;gap:10px;flex:1 1 130px;max-width:190px}
 .deck:not(.mini){grid-template-columns:auto minmax(0,1fr) 290px;z-index:1}

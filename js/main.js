@@ -110,6 +110,7 @@ let shown = -1;
 function showDeck() {
   deck.classList.toggle('playing', sound.playing); $('soundBtn').textContent = sound.playing ? 'Pause music' : 'Play music'; $('play').textContent = sound.playing ? 'Pause' : 'Play';
   $('clock').textContent = `${clock(sound.time)} / ${clock(sound.length)}`; if (!$('seek').matches(':active')) $('seek').value = sound.time / sound.length * 1000;
+  $('adNote').hidden = !sound.ad;
   if (shown === sound.index) return;
   shown = sound.index; $('song').textContent = TRACKS[shown].title; $('artist').textContent = TRACKS[shown].artist;
   const list = $('crate'); [...list.children].forEach((b, i) => b.setAttribute('aria-pressed', i === shown)); const b = list.children[shown]; list.scrollTop = b.offsetTop - list.clientHeight / 2 + b.offsetHeight / 2;
@@ -128,7 +129,7 @@ $('seek')[own ? 'oninput' : 'onchange'] = (e) => sound.seek(e.target.value / 100
 // Our own music keeps playing when the player closes. YouTube's has to stay visible, so it shrinks to a corner first.
 $('deckClose').onclick = () => {
   if (own) deck.hidden = true;
-  else if (sound.playing && !deck.classList.contains('mini')) { deck.classList.add('mini'); $('deckClose').setAttribute('aria-label', 'Stop the music'); } else { sound.pause(); deck.hidden = true; }
+  else if (sound.playing && !deck.classList.contains('mini')) { deck.classList.add('mini'); $('deckClose').setAttribute('aria-label', 'Stop the music'); } else { sound.stop(); deck.hidden = true; }
   (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
 };
 
