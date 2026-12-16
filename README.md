@@ -1,0 +1,17 @@
+# The Loft
+
+Jason Ackerman's portfolio as a Brooklyn loft you look around in. Plain HTML, CSS and JavaScript, no build step.
+
+- `js/content.js`: all the words and pictures. Start here.
+- `js/studio.js`: looking around, labels, changing screens, dust, time-of-day fades.
+- `js/main.js`: panels, the plain list, and picking the time of day from the visitor's clock.
+- `img/room/loft-*.webp`: the room at four times of day (8K for computers, 4K for phones).
+- `credits.html`: required credit for the photos and 3D models. Keep it linked.
+- `js/vendor/`: Three.js 0.187.
+- `_room-source/`: how the room is made. Not needed on the live site.
+
+To see another time of day, add `?time=morning`, `day`, `sunset` or `night` to the address.
+
+**Preview:** run `python3 -m http.server 8123`, then open http://localhost:8123
+
+**Before launch:** remove the `noindex` line in `index.html`.

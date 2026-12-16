@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jason Ackerman | The Loft</title>
+<meta name="description" content="Step into Jason Ackerman's Brooklyn loft: motion, eLearning, branding, dashboards, and apps.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Josefin+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/studio.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="studio" aria-label="Virtual studio">
+  <canvas id="view" tabindex="0" aria-label="The studio. Drag or use the arrow keys to look around."></canvas>
+  <div id="pins"></div>
+</main>
+
+<header class="top">
+  <img src="img/logo.png" alt="Jayack" width="1504" height="504">
+  <button id="toList" class="btn" type="button">Just show me the work</button>
+</header>
+
+<p id="hint" class="hint">Drag to look around</p>
+<div id="times" class="times" role="group" aria-label="Time of day outside"></div>
+
+<section id="intro" class="intro">
+  <div>
+    <h1 id="name"></h1>
+    <p id="line"></p>
+    <button id="enter" class="btn btn-main" type="button" disabled>Turning the lights on</button>
+  </div>
+</section>
+
+<aside id="panel" class="panel" role="dialog" aria-labelledby="panelTitle" inert>
+  <button id="close" class="close" type="button" aria-label="Close">&times;</button>
+  <div id="panelBody"></div>
+</aside>
+
+<section id="list" class="list" hidden>
+  <div class="list-head">
+    <h2>The work</h2>
+    <button id="toRoom" class="btn" type="button">Back to the studio</button>
+  </div>
+  <div id="listBody"></div>
+  <p class="fine"><a href="credits.html">Credits for the photos and 3D models</a></p>
+</section>
+
+<noscript><p style="padding:2rem">This site needs JavaScript. My earlier work is at <a href="https://www.jayack.com/">jayack.com</a>.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

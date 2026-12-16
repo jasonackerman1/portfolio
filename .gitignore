@@ -1,0 +1,7 @@
+_room-source/assets
+_room-source/tex
+_room-source/out
+__pycache__
+.DS_Store
+_reference
+_room-source/_work
