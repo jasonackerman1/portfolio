@@ -6,7 +6,8 @@ Jason Ackerman's portfolio as a Brooklyn loft you look around in. Plain HTML, CS
 - `js/studio.js`: looking around, labels, the TV, time-of-day fades.
 - `js/main.js`: the full-screen pages, the TV channels, the store, and picking the time of day from the visitor's clock.
 - `js/alley.js`: the opening screen. An alley picture with a hole where the door is, over the live loft. Pictures are in `img/alley/`.
-- `js/sound.js`: the record player, which uses YouTube's embedded player. The mixes are `RECORDS` in `content.js`.
+- `js/arcade.js`: DeadMaus, the arcade game. The cabinet runs its demo; `#arcade` is the playable page.
+- `js/sound.js`: the record player for our own tracks (`audio/`, not in git). `js/tube.js`: the same list played from OMA's YouTube video. `OWN_MUSIC` in `content.js` picks which.
 - `img/shop/`: product pictures. `img/room/tv-loop.mp4`: what the TV in the room plays.
 - `img/room/loft-*.webp`: the room at four times of day (8K for computers, 4K for phones).
 - `credits.html`: required credit for the photos and 3D models. Keep it linked.
@@ -15,6 +16,6 @@ Jason Ackerman's portfolio as a Brooklyn loft you look around in. Plain HTML, CS
 
 To see another time of day, add `?time=morning`, `day`, `sunset` or `night` to the address.
 
-**Preview:** run `python3 -m http.server 8123`, then open http://localhost:8123
+**Preview:** run `python3 _room-source/serve.py`, then open http://localhost:8123
 
 **Before launch:** remove the `noindex` line in `index.html`.

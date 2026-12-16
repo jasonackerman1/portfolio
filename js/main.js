@@ -1,6 +1,8 @@
-import { ABOUT, ALLEY, TIMES, PINS, PAGES, PRODUCTS, RECORDS } from './content.js';
+import { ABOUT, ALLEY, ARTIST_LINK, OWN_MUSIC, TIMES, PINS, PAGES, PRODUCTS, TRACKS } from './content.js';
 import { createSound } from './sound.js';
+import { createSound as createTube } from './tube.js';
 import { createAlley } from './alley.js';
+import { DIRS, GAME_SIZE, createBlips, createGame } from './arcade.js';
 
 const $ = (id) => document.getElementById(id);
 const body = document.body, page = $('page');
@@ -69,6 +71,30 @@ const build = {
     return [lede(p), el('div', { className: 'filters', role: 'group', 'aria-label': 'Show' }, ...bar), rack, ...sections(p)];
   },
 
+  arcade() {
+    const c = el('canvas', { width: 912, height: Math.round(912 * GAME_SIZE[1] / GAME_SIZE[0]), tabIndex: 0 }), blips = createBlips();
+    c.setAttribute('aria-label', 'DeadMaus arcade game. Use the arrow keys.');
+    const go1 = el('button', { className: 'btn btn-main', type: 'button', textContent: 'Start' }), hold = el('button', { className: 'btn', type: 'button', textContent: 'Pause', hidden: true }), hush = el('button', { className: 'btn', type: 'button', textContent: 'Sound off' });
+    const label = (s) => { const off = s.mode === 'title' || s.mode === 'over'; go1.hidden = !off; go1.textContent = s.mode === 'over' ? 'Play again' : 'Start'; hold.hidden = off; hold.textContent = s.mode === 'paused' ? 'Resume' : 'Pause'; };
+    const game = createGame(c, { sound: blips.play, onChange: label });
+    const begin = () => { game.start(); c.focus({ preventScroll: true }); };
+    go1.onclick = begin; hold.onclick = () => { game.pause(); c.focus({ preventScroll: true }); }; hush.onclick = () => { blips.toggle(); hush.textContent = blips.on ? 'Sound off' : 'Sound on'; c.focus({ preventScroll: true }); };
+    const keys = (e) => {
+      const d = DIRS[{ ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' }[e.key.length === 1 ? e.key.toLowerCase() : e.key]], idle = ['title', 'over'].includes(game.state.mode);
+      if (e.target.closest('select')) return;
+      if (d) { e.preventDefault(); if (idle && !e.repeat) begin(); game.turn(d); } else if (e.key.toLowerCase() === 'p') game.pause(); else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) { e.preventDefault(); idle ? begin() : game.pause(); }
+    };
+    let from = null, run = 0, last = performance.now();
+    c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY]; if (['title', 'over'].includes(game.state.mode)) begin(); };
+    c.onpointermove = (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; if (Math.max(Math.abs(x), Math.abs(y)) < 16) return; game.turn(Math.abs(x) > Math.abs(y) ? (x > 0 ? DIRS.right : DIRS.left) : y > 0 ? DIRS.down : DIRS.up); from = [e.clientX, e.clientY]; };
+    c.onpointerup = c.onpointercancel = () => { from = null; };
+    const away = () => { if (document.hidden && game.state.mode === 'play') game.pause(); };
+    (function frame(now = performance.now()) { game.step(Math.min(.05, Math.max(0, now - last) / 1000)); last = now; game.draw(); run = requestAnimationFrame(frame); })();
+    addEventListener('keydown', keys); document.addEventListener('visibilitychange', away);
+    cleanup = () => { cancelAnimationFrame(run); removeEventListener('keydown', keys); document.removeEventListener('visibilitychange', away); blips.close(); };
+    return [el('div', { className: 'arcade' }, c, el('div', {}, el('h1', { id: 'pageTitle', textContent: 'DeadMaus' }), el('p', { textContent: 'Eat every crumb and stay away from the cats. Grab a cheeseburger and you can eat them instead.' }), el('p', { textContent: 'Arrow keys or WASD to move. P to pause.' }), el('div', { className: 'keys' }, go1, hold, hush)))];
+  },
+
   index() {
     const thumb = (p) => p.kind === 'shop' ? 'img/shop/ph-deadmaus.webp' : p.kind === 'tv' ? 'img/work/amg7.webp' : (p.sections.find((s) => !s.images[0].plain) || p.sections[0]).images[0].src;
     return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'All the work' })),
@@ -77,20 +103,32 @@ const build = {
 };
 
 /* ---------- the record player ---------- */
-const deck = $('deck'), sound = createSound($('tube')), cover = (q) => `https://i.ytimg.com/vi/${q.id}/mqdefault.jpg`;
-RECORDS.forEach((q, i) => $('crate').append(el('button', { type: 'button', onclick: () => spin(i) }, el('img', { src: cover(q), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: q.title }), el('i', { textContent: q.artist })))));
+const deck = $('deck'), own = OWN_MUSIC, sound = own ? createSound() : createTube($('tube')), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+$('tube').hidden = own; $('record').hidden = !own; $('subscribe').href = ARTIST_LINK;
+TRACKS.forEach((q, i) => $('crate').append(el('button', { type: 'button', onclick: () => spin(i) }, el('i', { textContent: i + 1 }), el('b', { textContent: q.title }), el('i', { textContent: clock(q.seconds) }))));
+let shown = -1;
 function showDeck() {
-  $('label').src = cover(RECORDS[sound.index]); deck.classList.toggle('playing', sound.playing);
-  [...$('crate').children].forEach((b, i) => b.setAttribute('aria-pressed', i === sound.index));
-  $('soundBtn').textContent = sound.playing ? 'Pause music' : 'Play music';
+  deck.classList.toggle('playing', sound.playing); $('soundBtn').textContent = sound.playing ? 'Pause music' : 'Play music'; $('play').textContent = sound.playing ? 'Pause' : 'Play';
+  $('clock').textContent = `${clock(sound.time)} / ${clock(sound.length)}`; if (!$('seek').matches(':active')) $('seek').value = sound.time / sound.length * 1000;
+  if (shown === sound.index) return;
+  shown = sound.index; $('song').textContent = TRACKS[shown].title; $('artist').textContent = TRACKS[shown].artist;
+  const list = $('crate'); [...list.children].forEach((b, i) => b.setAttribute('aria-pressed', i === shown)); const b = list.children[shown]; list.scrollTop = b.offsetTop - list.clientHeight / 2 + b.offsetHeight / 2;
 }
 sound.onchange(showDeck); showDeck();
 function spin(i) { $('deckNote').hidden = true; return sound.play(i).catch(() => { $('deckNote').hidden = false; }); }
-function openDeck() { $('hint').classList.add('gone'); deck.hidden = false; deck.classList.remove('mini'); $('deckClose').setAttribute('aria-label', 'Shrink the record player'); $('crate').children[sound.index].focus({ preventScroll: true }); if (!sound.playing) spin(sound.index); }
-$('soundBtn').onclick = () => (sound.playing ? sound.pause() : deck.hidden ? openDeck() : spin(sound.index));
-// Closing it while music plays leaves a small player in the corner. Closing that one stops the music.
+function openDeck() {
+  $('hint').classList.add('gone'); $('hello').classList.remove('on'); deck.hidden = false; deck.classList.remove('mini'); $('deckClose').setAttribute('aria-label', own ? 'Close the record player' : 'Shrink the record player');
+  shown = -1; showDeck(); $('play').focus({ preventScroll: true });
+  if (!sound.playing) spin(sound.index);
+}
+$('soundBtn').onclick = () => (sound.playing ? sound.pause() : own || !deck.hidden ? spin(sound.index) : openDeck());
+$('play').onclick = () => (sound.playing ? sound.pause() : spin(sound.index));
+$('prev').onclick = () => sound.back(); $('next').onclick = () => spin(sound.index + 1);
+$('seek')[own ? 'oninput' : 'onchange'] = (e) => sound.seek(e.target.value / 1000); $('vol').oninput = (e) => sound.setVolume(e.target.value / 100);
+// Our own music keeps playing when the player closes. YouTube's has to stay visible, so it shrinks to a corner first.
 $('deckClose').onclick = () => {
-  if (sound.playing && !deck.classList.contains('mini')) { deck.classList.add('mini'); $('deckClose').setAttribute('aria-label', 'Stop the music'); } else { sound.pause(); deck.hidden = true; }
+  if (own) deck.hidden = true;
+  else if (sound.playing && !deck.classList.contains('mini')) { deck.classList.add('mini'); $('deckClose').setAttribute('aria-label', 'Stop the music'); } else { sound.pause(); deck.hidden = true; }
   (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
 };
 
@@ -100,7 +138,7 @@ const menu = el('select', { 'aria-label': 'Go to', onchange: () => { location.ha
 $('nav').append(menu);
 
 async function go() {
-  const [id, filter] = decodeURIComponent(location.hash.slice(1)).split('/'), p = PAGES.find((x) => x.id === id), mine = ++trip;
+  const [id, filter] = decodeURIComponent(location.hash.slice(1)).split('/'), p = id === 'arcade' ? { id, kind: 'arcade', title: 'DeadMaus' } : PAGES.find((x) => x.id === id), mine = ++trip;
   cleanup?.(); cleanup = null;
   if (!p && id !== 'work') { // back to the loft
     if (page.hidden) return;
@@ -119,7 +157,7 @@ async function go() {
   $('pageBody').replaceChildren(...build[p ? p.kind || 'standard' : 'index'](p, filter).filter(Boolean));
   sound.hold(!!p && (p.kind === 'tv' || !!p.video)); // videos have their own sound
   $('credits').hidden = !!p;
-  menu.value = p ? p.id : 'work';
+  menu.value = p ? p.id : 'work'; menu.hidden = id === 'arcade';
   document.title = `${p ? p.title : 'All the work'} | Jason Ackerman`;
   page.hidden = false; page.scrollTop = 0;
   void page.offsetWidth; // let the fade start from the beginning
@@ -156,9 +194,11 @@ async function enter(quick) {
   if (inside) return;
   if (!ready) { knocked = true; $('knock').textContent = 'Opening'; return; } // the loft is still loading: open as soon as it can
   inside = true;
-  if (!quick) await alley.open(loft);
+  if (own) { sound.door(quick ? 1 : 0); sound.play().catch(() => {}); } // muffled through the door, clear once you are in
+  if (!quick) await alley.open(loft, own ? sound.door : () => {});
+  if (own) sound.door(1);
   loft.peek(0); alley.remove(); body.classList.remove('waiting'); $('loft').inert = !page.hidden; loft.start();
-  if (!page.hidden) return;
+  if (!page.hidden || !deck.hidden) return;
   $('hello').classList.add('on'); setTimeout(() => $('hello').classList.remove('on'), 4200);
 }
 $('enter').onclick = () => enter();
@@ -169,7 +209,7 @@ try {
   const { createLoft } = await import('./studio.js');
   loft = await createLoft({
     canvas: $('view'), pins: $('pins'), list: PINS, time: startTime, sound,
-    onPick: (p, b) => { lastPin = b; if (p.deck) openDeck(); else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
+    onPick: (p, b) => { lastPin = b; if (p.id === 'deck') openDeck(); else if (p.id === 'arcade') location.hash = 'arcade'; else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
     onMove: () => { $('hint').classList.add('gone'); $('hello').classList.remove('on'); },
   });
   if (!page.hidden) loft.pause(true);

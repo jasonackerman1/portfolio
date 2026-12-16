@@ -1,7 +1,8 @@
 // You stand in the middle of a 360° picture and spin around.
 // The live screen sits on top of it.
 import * as THREE from 'three';
-import { SCREENS, roomPicture } from './content.js';
+import { CABINET, SCREENS, SECRETS, roomPicture } from './content.js';
+import { GAME_SIZE, createGame } from './arcade.js';
 
 const EYE = new THREE.Vector3(0, 1.65, 0);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,7 +59,7 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   ticks.push((now, dt) => {
     if (fading) { look.fade.value += dt / (calm ? .01 : 2.5); if (look.fade.value >= 1) finish(); }
     if (calm) return;
-    look.dj.value += ((sound.playing ? .45 + 1.7 * sound.beat(now) : 1) - look.dj.value) * Math.min(1, dt * (sound.playing ? 22 : 3)); // shelf lights keep time with the record
+    look.dj.value += ((sound.playing ? .45 + 1.7 * sound.beat(now) : hot === 'deck' ? 1.5 : 0) - look.dj.value) * Math.min(1, dt * (sound.playing ? 22 : 7)); // the shelf is dark until you find it, then keeps time with the record
     // the DeadMaus neon hums, and once in a while it stutters
     if (now > blink + .5) blink = now + 9 + Math.random() * 14;
     const t = now - blink, stutter = t > 0 && (t < .07 || (t > .3 && t < .36)) ? .35 : 1;
@@ -95,6 +96,21 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     });
   }
 
+  // the arcade cabinet runs its demo
+  {
+    const c = Object.assign(document.createElement('canvas'), { width: 456, height: Math.round(456 * GAME_SIZE[1] / GAME_SIZE[0]) }), game = createGame(c, { demo: true });
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const geo = new THREE.BufferGeometry(), mid = new THREE.Vector3(); CABINET.forEach((p) => mid.add(new THREE.Vector3(...p).multiplyScalar(.25)));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(CABINET.flat(), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); geo.setIndex([0, 3, 1, 1, 3, 2]);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, color: '#e6e6e6', side: THREE.DoubleSide, depthTest: false })); scene.add(m); const way = mid.clone().sub(EYE).normalize(), look1 = new THREE.Vector3(); let owed = 0; game.draw();
+    ticks.push((now, dt) => { if (calm || cam.getWorldDirection(look1).dot(way) < .35) return; game.step(dt); if ((owed += dt) > 1 / 31) { owed = 0; game.draw(); t.needsUpdate = true; } });
+  }
+
+  /* ---------- hidden things to click ---------- */
+  let hot = null;
+  const boxes = SECRETS.map((q) => ({ q, box: new THREE.Box3(new THREE.Vector3(...q.box[0]), new THREE.Vector3(...q.box[1])) })), ray = new THREE.Raycaster(), hit = new THREE.Vector3();
+  const under = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); return boxes.find(({ box }) => ray.ray.intersectBox(box, hit))?.q || null; };
+  const warm = (id) => { hot = id; canvas.classList.toggle('found', !!id); };
+
   /* ---------- looking around ---------- */
   let yaw = 0, pitch = -.02, vy = 0, vp = 0;
   let tween = null, live = false, paused = false, raf = 0, last = 0, drag = null;
@@ -111,13 +127,14 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   }
 
   /* ---------- pins ---------- */
-  const marks = list.map((s) => {
+  const marks = [...list, ...SECRETS.map((q) => ({ ...q, secret: true }))].map((s) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pin'; b.innerHTML = '<span></span>'; b.firstChild.textContent = s.label;
+    b.type = 'button'; b.className = s.secret ? 'pin secret' : 'pin'; b.innerHTML = '<span></span>'; b.firstChild.textContent = s.label;
     b.onclick = () => onPick(s, b);
-    b.onfocus = () => { if (b.matches(':focus-visible')) glide({ ...aim(s.at) }, 700); };
+    b.onfocus = () => { if (b.matches(':focus-visible')) { glide({ ...aim(s.at) }, 700); if (s.secret) warm(s.id); } };
+    if (s.secret) b.onblur = () => warm(null);
     pins.append(b);
-    return { b, p: new THREE.Vector3(...s.at) };
+    return { b, s, p: new THREE.Vector3(...s.at) };
   });
   const v = new THREE.Vector3();
   function place() {
@@ -127,7 +144,7 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
       const off = v.z > 1 || Math.abs(v.x) > 1.25 || Math.abs(v.y) > 1.2;
       // Keyboard users can still tab to a pin that is out of view.
       m.b.style.opacity = off ? 0 : '';
-      m.b.style.pointerEvents = off ? 'none' : '';
+      m.b.style.pointerEvents = off || m.s.secret ? 'none' : '';
       if (!off) m.b.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-50%)`;
     }
   }
@@ -166,6 +183,7 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, moved: false };
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (live && !drag && e.pointerType === 'mouse') warm(under(e)?.id || null);
     if (!live || !drag) return;
     if (e.pointerId !== drag.id) return;
     const k = cam.fov * Math.PI / 180 / innerHeight, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k, dt = Math.max(8, e.timeStamp - drag.t) / 1000;
@@ -178,9 +196,10 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     const d = drag; drag = null; canvas.classList.remove('dragging');
     if (e.timeStamp - d.t > 90 || calm) vy = vp = 0;
     vy = Math.max(-4, Math.min(4, vy)); vp = Math.max(-2, Math.min(2, vp));
-    if (!d.moved) vy = vp = 0;
+    if (!d.moved) { vy = vp = 0; const q = e.type === 'pointerup' && under(e); if (q) { warm(q.id); onPick(q, marks.find((m) => m.s.id === q.id).b); if (e.pointerType !== 'mouse') setTimeout(() => warm(null), 900); } }
   };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('pointerleave', () => warm(null));
   canvas.addEventListener('wheel', (e) => e.preventDefault(), { passive: false }); // you stand still and spin
   canvas.addEventListener('keydown', (e) => {
     const s = { ArrowLeft: [.4, 0], ArrowRight: [-.4, 0], ArrowUp: [0, .2], ArrowDown: [0, -.2] }[e.key];

@@ -5,7 +5,15 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 10 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 11 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+
+Round 11 over round 10:
+- The door opens slower: light leaks out, it gives an inch, sticks, then swings heavily. About 7 seconds, with Skip.
+- Shirt logos sit higher (`LOGO_DROP` in `wear.py`), in the room and in the shop pictures. The shop's cap and deck pictures were redone too.
+- **DeadMaus, an original arcade game** (`js/arcade.js`): the cabinet runs its demo and opens `#arcade` to play. Not a ROM: owning a cartridge doesn't cover putting the game on a public site.
+- Pegboard: every controller is a real 3D model now (the Game Boy Advance is his photo on a solid body).
+- The "Play a record" label is gone. Hovering over the turntables lights the shelf and shows the hand. Play music in the header still works.
+- **Music:** OMA's own YouTube video (`MIX`) with Jason's 33-song list, which jumps to each song (`js/tube.js`). YouTube may show ads and its player stays visible. Doesn't start on entry on the public site.
 
 Round 10 over round 9:
 - **Entrance:** a grungy alley door (no branding outside, Jason's call) replaces the title screen. Click it and it swings open on the live loft, about 3 seconds, with Skip. Matches the visitor's time of day; the bulb flickers at night and sunset. His name shows for a few seconds once inside. Code in `js/alley.js`, pictures in `img/alley/`.
@@ -19,12 +27,12 @@ Round 9 over round 8:
 - Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
 ## Next
-- **Music:** drop YouTube (ads, and its player has to stay visible). Use MP3s in the repo as separate tracks visitors can skip, from sources that allow it, not ripped. Then: music starts on entering, muffled through the door and clear once inside, and the shelf lights follow the real beat.
+- **Full music version, ready but not published.** On Jason's computer the mix plays from 33 MP3s (`_room-source/split.py` -> `audio/`, 121 MB, git-ignored): starts on entry, muffled through the door, lights on the real beat, no ads. It needs OMA's permission, and the covers need to be cleared; OMA's site terms don't allow it. Contact: contact@support.omaband.com or Instagram @oma.uk. If yes: set `OWN_MUSIC` to true, take `audio` out of `.gitignore`, push. Licensed boom bap beats are the fallback.
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
 
 ## Open questions for Jason
-1. Does the door open at the right speed?
-2. Which music source?
+1. Is the slower door right?
+2. Did OMA say yes?
 3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
 
 ## Ideas for later

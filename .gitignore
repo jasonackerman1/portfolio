@@ -5,3 +5,6 @@ __pycache__
 .DS_Store
 _reference
 _room-source/_work
+# Music stays out of the public repo until its owner says yes (see OWN_MUSIC in js/content.js)
+audio
+/*.mp3

@@ -502,5 +502,33 @@
   "url": "https://sketchfab.com/3d-models/7a4b9e1743714d6dab410e22e5884bf1",
   "license": "by",
   "mb": 0.1
+ },
+ "gba8": {
+  "name": "Gameboy Advance",
+  "by": "danhearn",
+  "url": "https://sketchfab.com/3d-models/46cf0c039d0440c794d406d166aa5d2f",
+  "license": "by",
+  "mb": 0.0
+ },
+ "gba0": {
+  "name": "Gameboy Advance - Zelda Concept",
+  "by": "yassineCGI",
+  "url": "https://sketchfab.com/3d-models/2c77feea6c1a42d0b20adea68d09b756",
+  "license": "by",
+  "mb": 3.7
+ },
+ "n64a": {
+  "name": "Nintendo 64",
+  "by": "DevonCarlson",
+  "url": "https://sketchfab.com/3d-models/0a6b8eb8097e4365a34b1af7b6eac408",
+  "license": "by",
+  "mb": 7.3
+ },
+ "n64b": {
+  "name": "Nintendo 64",
+  "by": "Ethanboor",
+  "url": "https://sketchfab.com/3d-models/816d53eca00e4f3192a8d23f62388472",
+  "license": "by",
+  "mb": 12.9
  }
 }

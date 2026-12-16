@@ -35,23 +35,61 @@ export const PINS = [
   { page: 'amg', label: 'Mercedes-Benz', at: [3.5, 0.28, -2.22] },
   { page: 'videos', label: 'Videos', at: [3.8, 0.86, -1.33] },
   { page: 'gallery', label: 'The Way I Am', at: [2.86, 1.42, -3.42] },
-  { deck: true, label: 'Play a record', at: [-2.66, 1.36, 3.0] },
   { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
 ];
 
-/* ---------- the record player ---------- */
-// Lofi hip-hop mixes on YouTube. To add one, copy the part of the video's address
-// after "v=". Some videos don't allow playing on other sites, so try it first.
-export const RECORDS = [
-  { title: 'Timeless 90s beats: MF DOOM, Mobb Deep, Nas', artist: 'OMA', id: 'KiDrFwRgbqA' },
-  { title: 'A Tribe Called Quest, live lofi covers', artist: 'OMA', id: 'bdJskWtvAb4' },
-  { title: 'Nas lofi mix', artist: 'My Lofi Collection', id: 'dZDm-GONF1c' },
-  { title: '90s and 2000s hip-hop lofi', artist: 'LoFi Melodies Escapes', id: 'T--W_TyoHaA' },
-  { title: 'NYC jazz boom bap', artist: 'Fat Cat Beats', id: 'h3x-0qYBJJI' },
-  { title: 'Jazzy boom bap grooves', artist: 'Lofi Apes', id: 'wMB25P5m3SQ' },
-  { title: 'Soulful boom bap sessions', artist: 'Lofi Apes', id: 'N6gvLPsmduw' },
-  { title: 'Rare smooth 90s instrumentals', artist: 'Vei Beats', id: 'wFzbIyXdkr0' },
+// Hidden things to click. No label: the pointer changes, and the turntables light up.
+// box: the corner nearest zero and the far corner, in meters. at: where to look when reached by keyboard.
+export const SECRETS = [
+  { id: 'deck', label: 'Play a record', box: [[-3.62, 0, 2.80], [-1.68, 1.30, 3.30]], at: [-2.66, 1.0, 3.05] },
+  { id: 'arcade', label: 'Play DeadMaus, the arcade game', box: [[-3.90, 0, -2.84], [-3.02, 1.74, -2.02]], at: [-3.46, 1.0, -2.43] },
 ];
+// The glass of the arcade cabinet, where the game's demo plays: top left, top right, bottom right, bottom left.
+export const CABINET = [[-3.7257, 1.0785, -2.3441], [-3.6371, 1.0785, -2.6529], [-3.339, 0.7861, -2.5674], [-3.4276, 0.7861, -2.2587]];
+
+/* ---------- the record player ---------- */
+// One 90-minute mix by OMA, 33 songs. On the public site it streams from OMA's own
+// YouTube video (MIX), and the list jumps to each song. On your computer it plays from
+// audio/, cut up by _room-source/split.py. If OMA gives permission to host it:
+// set OWN_MUSIC to true, take "audio" out of .gitignore, and push.
+export const OWN_MUSIC = false || ['localhost', '127.0.0.1'].includes(location.hostname);
+export const MIX = '9LGnNDdjXRk';
+export const TRACKS = [
+  ['Do For Love', '01-do-for-love', 154],
+  ['Runnin’', '02-runnin', 202],
+  ['Can I Kick It', '03-can-i-kick-it', 152],
+  ['Memory Lane', '04-memory-lane', 202],
+  ['Electric Relaxation', '05-electric-relaxation', 164],
+  ['93 ’til Infinity', '06-93-til-infinity', 189],
+  ['What They Do', '07-what-they-do', 212],
+  ['One Love', '08-one-love', 179],
+  ['C.R.E.A.M.', '09-cream', 122],
+  ['Invocation', '10-invocation', 152],
+  ['Didn’t Cha Know', '11-didnt-cha-know', 176],
+  ['Life’s a Bitch', '12-lifes-a-bitch', 166],
+  ['Footsteps in the Dark', '13-footsteps-in-the-dark', 175],
+  ['Anti-Matter', '14-anti-matter', 269],
+  ['Get Down', '15-get-down', 187],
+  ['Hip 2 Da Game', '16-hip-2-da-game', 158],
+  ['Represent', '17-represent', 195],
+  ['Respiration', '18-respiration', 212],
+  ['Halftime', '19-halftime', 193],
+  ['Doomsday', '20-doomsday', 106],
+  ['Fu-Gee-La', '21-fu-gee-la', 185],
+  ['If I Ruled the World', '22-if-i-ruled-the-world', 181],
+  ['Regulate', '23-regulate', 152],
+  ['Hypnotize', '24-hypnotize', 63],
+  ['Juicy', '25-juicy', 86],
+  ['Big Poppa', '26-big-poppa', 140],
+  ['Gin and Juice', '27-gin-and-juice', 133],
+  ['Survival of the Fittest', '28-survival-of-the-fittest', 147],
+  ['One Time 4 Ya Mind', '29-one-time-4-ya-mind', 171],
+  ['Put It On', '30-put-it-on', 135],
+  ['It Ain’t Hard to Tell', '31-it-aint-hard-to-tell', 133],
+  ['The Look of Love', '32-the-look-of-love', 148],
+  ['Fall in Love', '33-fall-in-love', 201],
+].map(([title, file, seconds], i, all) => ({ title, artist: 'OMA', file: `audio/${file}.mp3`, seconds, start: all.slice(0, i).reduce((t, q) => t + q[2], 0) }));
+export const ARTIST_LINK = 'https://www.youtube.com/channel/UCgtSzqR7D0-BgEFcfhrmWVA?sub_confirmation=1';
 
 /* ---------- the pages ---------- */
 export const PAGES = [

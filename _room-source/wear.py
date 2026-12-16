@@ -9,7 +9,7 @@ def printmat(col,design,ink=None,rough=.92,fab=True):
         out=x.outputs[2]
     L(out,b.inputs['Base Color']); n=t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=900; g=t.nodes.new('ShaderNodeTexCoord'); L(g.outputs['Object'],n.inputs['Vector']); q=t.nodes.new('ShaderNodeBump'); q.inputs['Distance'].default_value=.0008; q.inputs['Strength'].default_value=.35; L(n.outputs[0],q.inputs['Height'])
     b.inputs['Normal'].default_value; L(q.outputs[0],b.inputs['Normal']); return m
-WEAR={}
+WEAR={}; LOGO_DROP=.118 # how far the print starts below the collar
 def garment(model,key,width,col,design=None,ink=None,pw=.27,pz=.16,only=None):
     """a mesh in meters, centered, top at z=0, front facing -y, with the design printed on the chest"""
     k=(model,key)
@@ -27,7 +27,7 @@ def garment(model,key,width,col,design=None,ink=None,pw=.27,pz=.16,only=None):
     me.materials.clear(); me.materials.append(printmat(col,design,ink)); me.polygons.foreach_set('material_index',np.zeros(len(me.polygons),'int32')); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.update(); WEAR[k]=me; return me
 def wear(me,M): o=bpy.data.objects.new('wear',me); C.objects.link(o); o.matrix_world=M; return o
 W_=(.82,.81,.78); BK=(.012,.012,.014); TEES=dict(deadmaus=(BK,W_,.27),splatmaus=(BK,W_,.33),deadmeat=((.42,.02,.025),W_,.28),selfmade=((.17,.175,.185),(.012,.012,.014),.31),think=(W_,None,.22),haterhater=((.018,.045,.12),W_,.23),meetthevillians=(BK,W_,.29),MT=((.06,.062,.067),None,.19))
-def teemesh(n,width=.60): c,i,w=TEES[n]; return garment('blanktee',n,width,c,n,i,w,.17 if n not in('selfmade','meetthevillians') else .2)
+def teemesh(n,width=.60): c,i,w=TEES[n]; return garment('blanktee',n,width,c,n,i,w,LOGO_DROP if n not in('selfmade','meetthevillians') else LOGO_DROP+.015)
 def hung(n,M,k=6,gap=.065):
     """k of one shirt on hangers, along the bar that runs away from the viewer"""
     me=teemesh(n)
