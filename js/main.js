@@ -1,4 +1,5 @@
-import { ABOUT, TIMES, PINS, PAGES, PRODUCTS } from './content.js';
+import { ABOUT, TIMES, PINS, PAGES, PRODUCTS, RECORDS } from './content.js';
+import { createSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const body = document.body, page = $('page');
@@ -74,6 +75,27 @@ const build = {
   },
 };
 
+/* ---------- sound and the record player ---------- */
+const sound = createSound(), deck = $('deck');
+RECORDS.forEach((q, i) => { const b = el('button', { type: 'button', title: q.title, onclick: () => sound.play(i) }); b.setAttribute('aria-label', `Play ${q.title}`); b.style.setProperty('--label', q.color); $('crate').append(b); });
+function showDeck() {
+  const q = RECORDS[sound.index];
+  if ($('song').textContent !== q.title) { $('song').textContent = q.title; $('artist').textContent = q.artist; $('record').style.setProperty('--label', q.color); }
+  $('play').textContent = sound.playing ? 'Pause' : 'Play'; deck.classList.toggle('playing', sound.playing);
+  [...$('crate').children].forEach((b, i) => b.setAttribute('aria-pressed', i === sound.index));
+  if (document.activeElement !== $('seek') || sound.playing) $('seek').value = sound.progress * 1000;
+  $('soundBtn').textContent = sound.on ? 'Mute' : 'Play sound'; $('soundBtn').setAttribute('aria-pressed', sound.on);
+}
+sound.onchange(showDeck); showDeck();
+$('soundBtn').onclick = () => sound.set(!sound.on);
+$('play').onclick = () => (sound.playing ? sound.pause() : sound.play());
+$('prev').onclick = () => sound.play(sound.index - 1);
+$('next').onclick = () => sound.play(sound.index + 1);
+$('seek').oninput = (e) => sound.seek(e.target.value / 1000);
+$('vol').oninput = (e) => sound.setVolume((e.target.value / 100) ** 1.5);
+$('deckClose').onclick = () => { deck.hidden = true; (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true }); }; // the record keeps playing
+function openDeck() { $('hint').classList.add('gone'); deck.hidden = false; $('play').focus({ preventScroll: true }); if (!sound.playing) sound.play(); }
+
 /* ---------- moving between the loft and a page ---------- */
 // Every page has its own address (#shop, #videos...), so links and the browser's Back button work.
 const menu = el('select', { 'aria-label': 'Go to', onchange: () => { location.hash = menu.value; } }, el('option', { value: 'work', textContent: 'All the work' }), ...PAGES.map((p) => el('option', { value: p.id, textContent: p.title })));
@@ -85,7 +107,7 @@ async function go() {
   if (!p && id !== 'work') { // back to the loft
     if (page.hidden) return;
     body.classList.remove('reading', 'leaving');
-    loft?.pause(false);
+    loft?.pause(false); sound.dim(1);
     await wait(420);
     if (mine !== trip) return;
     page.hidden = true; $('pageBody').replaceChildren();
@@ -97,6 +119,7 @@ async function go() {
   const first = page.hidden;
   if (first) { body.classList.add('leaving'); $('loft').inert = true; await wait(480); if (mine !== trip) return; }
   $('pageBody').replaceChildren(...build[p ? p.kind || 'standard' : 'index'](p, filter).filter(Boolean));
+  sound.dim(p && (p.kind === 'tv' || p.video) ? 0 : .4);
   menu.value = p ? p.id : 'work';
   document.title = `${p ? p.title : 'All the work'} | Jason Ackerman`;
   page.hidden = false; page.scrollTop = 0;
@@ -108,7 +131,7 @@ async function go() {
 addEventListener('hashchange', go);
 $('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(); };
 addEventListener('popstate', () => { if (!location.hash) go(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !page.hidden) $('back').click(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!deck.hidden) $('deckClose').click(); });
 
 /* ---------- time of day ---------- */
 // Uses only the visitor's clock: estimates sunrise and sunset for the season.
@@ -137,8 +160,8 @@ go();
 try {
   const { createLoft } = await import('./studio.js');
   loft = await createLoft({
-    canvas: $('view'), pins: $('pins'), list: PINS, time: fixed ? asked : localTime(),
-    onPick: (p, b) => { lastPin = b; location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
+    canvas: $('view'), pins: $('pins'), list: PINS, time: fixed ? asked : localTime(), sound,
+    onPick: (p, b) => { lastPin = b; if (p.deck) openDeck(); else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
     onMove: () => $('hint').classList.add('gone'),
   });
   if (!page.hidden) loft.pause(true);

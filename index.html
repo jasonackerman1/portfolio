@@ -20,9 +20,19 @@
   <div id="pins"></div>
   <header class="top">
     <img src="img/logo.png" alt="Jayack" width="1504" height="504">
-    <a class="btn" href="#work">See all the work</a>
+    <div class="top-right"><button id="soundBtn" class="btn" type="button" aria-pressed="false">Play sound</button><a class="btn" href="#work"><span class="wide">See all the work</span><span class="slim">All work</span></a></div>
   </header>
   <p id="hint" class="hint">Drag to look around</p>
+  <section id="deck" class="deck" aria-label="Record player" hidden>
+    <div id="record" class="record" aria-hidden="true"><i></i></div>
+    <div class="deck-main">
+      <p id="song" class="song" aria-live="polite"></p><p id="artist" class="artist"></p>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the song">
+      <div class="deck-keys"><button id="prev" class="btn" type="button">Previous</button><button id="play" class="btn btn-go" type="button">Play</button><button id="next" class="btn" type="button">Next</button><label class="vol">Volume<input id="vol" type="range" min="0" max="100" value="80"></label></div>
+    </div>
+    <div id="crate" class="crate" role="group" aria-label="Pick a record"></div>
+    <button id="deckClose" class="deck-x" type="button" aria-label="Close the record player">&times;</button>
+  </section>
 </main>
 
 <section id="intro" class="intro">

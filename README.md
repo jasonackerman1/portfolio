@@ -5,6 +5,7 @@ Jason Ackerman's portfolio as a Brooklyn loft you look around in. Plain HTML, CS
 - `js/content.js`: all the words, pictures, store products and room labels. Start here.
 - `js/studio.js`: looking around, labels, changing screens, dust, time-of-day fades.
 - `js/main.js`: the full-screen pages, the TV channels, the store, and picking the time of day from the visitor's clock.
+- `js/sound.js`: the record player and room sound. `audio/`: the records (song list is `RECORDS` in `content.js`).
 - `img/shop/`: product pictures. `img/room/tv-loop.mp4`: what the TV in the room plays.
 - `img/room/loft-*.webp`: the room at four times of day (8K for computers, 4K for phones).
 - `credits.html`: required credit for the photos and 3D models. Keep it linked.

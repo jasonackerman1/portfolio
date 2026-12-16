@@ -6,7 +6,7 @@ import { SCREENS, GLINTS, roomPicture } from './content.js';
 const EYE = new THREE.Vector3(0, 1.65, 0);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
+export async function createLoft({ canvas, pins, list, time, sound, onPick, onMove }) {
   const small = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -20,42 +20,42 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
   const ticks = [];
 
   /* ---------- the room itself ----------
-     The picture is wrapped around a shell shaped like the real room (from its
-     distances), so near things shift more than far things when your head moves. */
+     The picture knows how far away every point is, so near things shift more than
+     far things when your head moves. */
   const big = !small && gl.capabilities.maxTextureSize >= 8192;
   const raw = async (src) => { const t = await loader.loadAsync(src); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
   const room = (id) => raw(roomPicture(id, !big));
-  const [first, far, glowTv, glowNeon] = await Promise.all([room(time), raw('img/room/loft-depth.webp'), raw('img/room/loft-glow-tv.webp'), raw('img/room/loft-glow-neon.webp')]);
+  const [first, far, glowTv, glowNeon, glowDj] = await Promise.all([room(time), raw('img/room/loft-depth.webp'), raw('img/room/loft-glow-tv.webp'), raw('img/room/loft-glow-neon.webp'), raw('img/room/loft-glow-dj.webp')]);
 
-  function shell() {
+  // distances, unpacked into a smooth texture the graphics card can search
+  function distances() {
     const { width: w, height: h } = far.image, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(far.image, 0, 0); const px = g.getImageData(0, 0, w, h).data;
-    const U = small ? 512 : 1024, V = U / 2, pos = new Float32Array((U + 1) * (V + 1) * 3), idx = [];
-    for (let j = 0, n = 0; j <= V; j++) for (let i = 0; i <= U; i++, n += 3) {
-      const lon = (i / U - .5) * Math.PI * 2, lat = (.5 - j / V) * Math.PI, q = px[(Math.min(h - 1, Math.round(j / V * h)) * w + Math.round(i / U * w) % w) * 4] / 255;
-      const d = Math.min(30, 1 / Math.max(.033, q * q * 2));
-      pos[n] = EYE.x + Math.cos(lat) * Math.sin(lon) * d; pos[n + 1] = EYE.y + Math.sin(lat) * d; pos[n + 2] = EYE.z - Math.cos(lat) * Math.cos(lon) * d;
-      if (i < U && j < V) { const k = j * (U + 1) + i; idx.push(k, k + 1, k + U + 1, k + 1, k + U + 2, k + U + 1); }
-    }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
+    g.drawImage(far.image, 0, 0); const px = g.getImageData(0, 0, w, h).data, d = new Uint16Array(w * h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4, q = (px[o] * 256 + px[o + 1]) / 65535; d[(h - 1 - j) * w + i] = THREE.DataUtils.toHalfFloat(Math.min(14, 1 / Math.max(.05, q * q * 2))); }
+    const t = new THREE.DataTexture(d, w, h, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t;
   }
   const look = {
-    a: { value: first }, b: { value: first }, fade: { value: 0 }, tvMap: { value: glowTv }, neonMap: { value: glowNeon }, tv: { value: new THREE.Vector3(1, 1, 1) }, neon: { value: 1 },
+    far: { value: distances() }, a: { value: first }, b: { value: first }, fade: { value: 0 }, tvMap: { value: glowTv }, neonMap: { value: glowNeon }, djMap: { value: glowDj }, dj: { value: 1 }, tv: { value: new THREE.Vector3(1, 1, 1) }, neon: { value: 1 },
     eye: { value: EYE }, spots: { value: GLINTS.map((q) => new THREE.Vector3(...q.at)) }, tints: { value: GLINTS.map((q) => new THREE.Vector3(...q.color)) },
   };
-  const walls = new THREE.Mesh(shell(), new THREE.ShaderMaterial({
-    uniforms: look, side: THREE.DoubleSide,
-    vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
+  const walls = new THREE.Mesh(new THREE.SphereGeometry(40, 48, 32), new THREE.ShaderMaterial({
+    uniforms: look, side: THREE.BackSide, depthWrite: false, depthTest: false,
+    vertexShader: 'varying vec3 w; void main(){ w = position + cameraPosition; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
     fragmentShader: `
-      uniform sampler2D a, b, tvMap, neonMap; uniform float fade, neon; uniform vec3 tv, eye, spots[${GLINTS.length}], tints[${GLINTS.length}]; varying vec3 w;
-      float shine(vec3 from, vec3 spot){ vec3 v = normalize(w - from); v.y = -v.y; return pow(max(dot(v, normalize(spot - w)), 0.), 70.); }
+      uniform sampler2D far, a, b, tvMap, neonMap, djMap; uniform float fade, neon, dj; uniform vec3 tv, eye, spots[${GLINTS.length}], tints[${GLINTS.length}]; varying vec3 w;
+      vec2 spot(vec3 d){ return vec2(.5 + atan(d.x, -d.z) / 6.2831853, .5 + asin(clamp(d.y, -1., 1.)) / 3.14159265); }
+      float shine(vec3 p, vec3 from, vec3 at){ vec3 v = normalize(p - from); v.y = -v.y; return pow(max(dot(v, normalize(at - p)), 0.), 46.); }
       void main(){
-        vec3 d = normalize(w - eye); vec2 uv = vec2(.5 + atan(d.x, -d.z) / 6.2831853, .5 + asin(clamp(d.y, -1., 1.)) / 3.14159265);
-        vec3 c = mix(texture2D(a, uv).rgb, texture2D(b, uv).rgb, fade);
-        c += texture2D(tvMap, uv).rgb * (tv - 1.) + texture2D(neonMap, uv).rgb * (neon - 1.);
-        if (w.y < .05) { // the floor: slide the highlights to where they belong for your new position
-          vec3 g = vec3(0.); for (int i = 0; i < ${GLINTS.length}; i++) g += tints[i] * (shine(cameraPosition, spots[i]) - shine(eye, spots[i]));
-          c += g * (.10 + 1.4 * dot(c, vec3(.333)));
+        // Walk along this pixel's line of sight until it meets the room.
+        vec3 ro = cameraPosition - eye, rd = normalize(w - cameraPosition); float lo = 1. / 1.15, hi = lo, n = float(${small ? 14 : 26});
+        for (float i = 1.; i <= n; i++) { hi = mix(1. / 1.15, 1. / 9., i / n); vec3 p = ro + rd / hi; if (length(p) >= textureLod(far, spot(normalize(p)), 0.).r) break; lo = hi; }
+        for (int i = 0; i < 6; i++) { float m = (lo + hi) * .5; vec3 p = ro + rd / m; if (length(p) >= textureLod(far, spot(normalize(p)), 0.).r) hi = m; else lo = m; }
+        vec3 p = ro + rd / hi, q = eye + p; vec2 uv = spot(normalize(p));
+        vec3 c = mix(textureLod(a, uv, 0.).rgb, textureLod(b, uv, 0.).rgb, fade);
+        c += textureLod(tvMap, uv, 0.).rgb * (tv - 1.) + textureLod(neonMap, uv, 0.).rgb * (neon - 1.) + textureLod(djMap, uv, 0.).rgb * (dj - 1.);
+        if (q.y < .06) { // the floor: slide the highlights to where they belong for your new position
+          vec3 g = vec3(0.); for (int i = 0; i < ${GLINTS.length}; i++) g += tints[i] * (shine(q, cameraPosition, spots[i]) - shine(q, eye, spots[i]));
+          c += g * (.28 + 3.2 * dot(c, vec3(.333)));
         }
         gl_FragColor = vec4(max(c, 0.), 1.);
       }`,
@@ -75,11 +75,13 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
   let blink = 8, neonAt = 1;
   ticks.push((now, dt) => {
     if (fading) { look.fade.value += dt / (calm ? .01 : 2.5); if (look.fade.value >= 1) finish(); }
+    sound.face(yaw);
     if (calm) return;
+    look.dj.value = sound.playing || look.dj.value !== 1 ? (sound.playing ? .3 + 2.2 * sound.beat() : look.dj.value + (1 - look.dj.value) * Math.min(1, dt * 3)) : 1; // shelf lights follow the record
     // the DeadMaus neon hums, and once in a while it stutters
-    if (now > blink + .5) blink = now + 14 + Math.random() * 22;
+    if (now > blink + .5) blink = now + 9 + Math.random() * 14;
     const t = now - blink, stutter = t > 0 && (t < .07 || (t > .3 && t < .36)) ? .35 : 1;
-    neonAt += (stutter - neonAt) * Math.min(1, dt * 30); look.neon.value = neonAt * (1 + .035 * Math.sin(now * 2.1) + .015 * Math.sin(now * 13.7));
+    neonAt += (stutter - neonAt) * Math.min(1, dt * 30); look.neon.value = neonAt * (.94 + .10 * Math.sin(now * 1.7) + .03 * Math.sin(now * 13.7));
   });
 
   // screens that change pictures
@@ -94,7 +96,7 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
       const tiny = Object.assign(document.createElement('canvas'), { width: 6, height: 4 }), g = tiny.getContext('2d', { willReadFrequently: true }), want = new THREE.Vector3(1, 1, 1); let next = 0;
       ticks.push((now, dt) => {
         if (calm || v.paused || v.readyState < 2) return;
-        if (now > next) { next = now + .1; g.drawImage(v, 0, 0, 6, 4); const p = g.getImageData(0, 0, 6, 4).data, c = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) c[i % 4] += p[i]; want.set(...c.map((q) => .12 + q / 24 / 255 * 2.1)); }
+        if (now > next) { next = now + .1; g.drawImage(v, 0, 0, 6, 4); const p = g.getImageData(0, 0, 6, 4).data, c = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) c[i % 4] += p[i]; want.set(...c.map((q) => .05 + q / 24 / 255 * 2.6)); }
         look.tv.value.lerp(want, Math.min(1, dt * 7));
       });
       clips.push(v); continue;
@@ -114,14 +116,14 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
 
   // dust at many depths, catching the light as it turns
   if (!calm) {
-    const n = small ? 140 : 340, pos = new Float32Array(n * 3), kind = new Float32Array(n * 2), geo = new THREE.BufferGeometry();
+    const n = small ? 220 : 560, pos = new Float32Array(n * 3), kind = new Float32Array(n * 2), geo = new THREE.BufferGeometry();
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = .55 + 2.5 * Math.sqrt(Math.random()); pos.set([Math.cos(a) * r, .2 + Math.random() * 2.7, Math.sin(a) * r], i * 3); kind.set([Math.random() * 6.28, .5 + Math.random()], i * 2); }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('kind', new THREE.BufferAttribute(kind, 2));
     const clock = { value: 0 }, size = { value: 1 };
     const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       uniforms: { clock, size }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'attribute vec2 kind; uniform float clock, size; varying float k; void main(){ vec3 p = position; p.x += .10 * sin(clock * .17 + kind.x * 3.); p.z += .10 * cos(clock * .13 + kind.x * 5.); p.y = .2 + mod(p.y + clock * .012 * kind.y, 2.7); vec4 m = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp(size * kind.y * .0042 / -m.z, 1., 9.); k = (.35 + .65 * pow(.5 + .5 * sin(clock * .7 * kind.y + kind.x), 3.)) * smoothstep(.2, .6, -m.z) * smoothstep(2.9, 2.5, p.y); }',
-      fragmentShader: 'varying float k; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .86, .68, 1.) * (1. - smoothstep(.1, 1., d)) * k * .42; }',
+      vertexShader: 'attribute vec2 kind; uniform float clock, size; varying float k; void main(){ vec3 p = position; p.x += .10 * sin(clock * .17 + kind.x * 3.); p.z += .10 * cos(clock * .13 + kind.x * 5.); p.y = .2 + mod(p.y + clock * .012 * kind.y, 2.7); vec4 m = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp(size * kind.y * .0062 / -m.z, 1.6, 14.); k = (.35 + .65 * pow(.5 + .5 * sin(clock * .7 * kind.y + kind.x), 3.)) * smoothstep(.2, .6, -m.z) * smoothstep(2.9, 2.5, p.y); }',
+      fragmentShader: 'varying float k; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .86, .68, 1.) * (1. - smoothstep(.1, 1., d)) * min(1., k * 1.15); }',
     }));
     dust.frustumCulled = false; dust.renderOrder = 5; scene.add(dust);
     ticks.push((now) => { clock.value = now; size.value = canvas.height / Math.tan(cam.fov * Math.PI / 360); });
@@ -131,12 +133,13 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
   let yaw = 0, pitch = -.02, vy = 0, vp = 0;
   let tween = null, live = false, paused = false, raf = 0, last = 0, drag = null;
   // Your head: leans toward the pointer, and drifts a little when you're still.
-  const lean = new THREE.Vector2(), want = new THREE.Vector2(), side = new THREE.Vector3();
+  const lean = new THREE.Vector2(), want = new THREE.Vector2(), side = new THREE.Vector3(), ahead = new THREE.Vector3(); let back = 0;
   const sway = (now, dt) => {
     if (calm) return;
     lean.lerp(want, 1 - Math.exp(-3.2 * dt));
-    const x = lean.x * .075 + Math.sin(now * .31) * (small ? .030 : .010) - Math.max(-.03, Math.min(.03, vy * .012)), y = lean.y * .04 + Math.sin(now * .23 + 1) * (small ? .014 : .006);
+    const x = lean.x * .11 + Math.sin(now * .31) * (small ? .060 : .028) - Math.max(-.08, Math.min(.08, vy * .03)), y = lean.y * .055 + Math.sin(now * .23 + 1) * (small ? .028 : .014);
     side.set(Math.cos(yaw), 0, -Math.sin(yaw)); cam.position.copy(EYE).addScaledVector(side, x); cam.position.y += y;
+    back *= Math.exp(-1.5 * dt); cam.position.addScaledVector(ahead.set(-Math.sin(yaw), 0, -Math.cos(yaw)), -back); // the step inside
   };
   const fov = () => (innerWidth / innerHeight < .8 ? 78 : 66);
   const clampPitch = (v) => Math.max(-.55, Math.min(.5, v));
@@ -231,7 +234,7 @@ export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
   run();
   const tv = (on) => clips.forEach((v) => (on && live ? v.play().catch(() => {}) : v.pause()));
   return {
-    start() { live = true; tv(true); if (!calm) { yaw = .5; glide({ yaw: 0, pitch: -.02 }, 2600); } canvas.focus({ preventScroll: true }); },
+    start() { live = true; tv(true); back = .3; if (!calm) { yaw = .5; glide({ yaw: 0, pitch: -.02 }, 2600); } canvas.focus({ preventScroll: true }); },
     pause(on) { paused = on; tv(!on); on ? halt() : run(); },
     setTime,
   };

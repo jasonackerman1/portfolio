@@ -5,24 +5,25 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 6 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 7 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
-Round 6 over round 5:
-- Back wall: the big QUEENS is now a hand-style tag traced from `_reference/graffiti/images-4.jpg` (it carries someone's (c)); subway sign hangs over the turntables.
-- Store: display forms instead of mannequins (DeadMaus, DeadMeat), racks with SelfMade and MT, brighter folded shirts.
-- Hip-hop names wall faded, posters spread out. Lounge: green sectional, round table with a TR-808, spray cans and Hulkbuster. Pegboard: real hooks, Zapper, GameCube and PlayStation pads, no cords. Monitors on arms.
-- Living room effects (`js/studio.js`): head movement with real depth, TV light that follows the video, humming neon, floor reflections that slide, dust. All off when the visitor's device asks for reduced motion.
+Round 7 over round 6:
+- QUEENS wall relettered from the open-license font Sedgwick Ave Display (`queens4.py`). The old one was traced from a tag that carries a (c).
+- Mets banner, Knicks and Mr. Met pennants on the black wall over the Pac-Man machine.
+- "Play a record" at the turntables: 8 lo-fi tracks by HoliznaCC0 (public domain, in `audio/`), with the shelf lights following the beat.
+- Room sound: city, neon buzz, vinyl crackle (`js/sound.js`). Off until the visitor turns it on.
+- Stronger effects: real depth per pixel, TV light, neon flicker, floor reflections, dust, a step-inside move. All off for visitors who ask for reduced motion.
+- Known flaw: the wood slats bend slightly behind the chair and desk when the view shifts. The picture has nothing recorded behind them.
 
 ## Open questions for Jason
-1. Does he know who made the QUEENS tag, and is he fine using it publicly?
-2. Does he have a bigger copy of the hip-hop names graphic?
-3. Any Knicks or Mets piece in the room?
-4. Are the ambient effects strong enough?
-5. Add sound next (low beat, neon buzz, city noise; off until the visitor turns it on)?
+1. Does the music fit? Claude can't hear it; tracks were picked by tempo and drums.
+2. Are the effects strong enough now?
+3. Does he have a bigger copy of the hip-hop names graphic?
+4. Should the old (c) QUEENS tag also be removed from the public GitHub history (rounds 5 and 6)? It's off the site.
+5. Does he want a link to a Spotify playlist of his own? (An embedded Spotify player can't drive the room lights.)
 
 ## Ideas for later
 - An elevator to more floors.
-- Sound: a low beat, neon buzz.
 
 ## Shop links (checked 2026-12-16)
 Jason's Storenvy shop is open. Society6 closed his store, so those designs are shown with no buy link.

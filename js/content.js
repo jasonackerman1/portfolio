@@ -39,7 +39,24 @@ export const PINS = [
   { page: 'amg', label: 'Mercedes-Benz', at: [2.96, 1.95, -2.57] },
   { page: 'videos', label: 'Videos', at: [3.83, 0.83, -0.55] },
   { page: 'gallery', label: 'The Way I Am', at: [3.88, 2.09, -0.56] },
+  { deck: true, label: 'Play a record', at: [-2.66, 1.34, 3.0] },
   { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
+];
+
+/* ---------- the record player ---------- */
+// Lo-fi hip-hop by HoliznaCC0, released to the public domain (CC0).
+// To add your own, put a file in audio/ and add a line. color: the record's label.
+export const DECKS = [-2.66, 1.0, 3.04], NEON = [-2.84, 2.74, -3.4];
+const RECORD = (title, file, color) => ({ title, artist: 'HoliznaCC0', file: `audio/${file}.m4a`, color });
+export const RECORDS = [
+  RECORD('Busted Jazz', 'busted-jazz', '#e2552c'),
+  RECORD('Small Towns Smaller Lives', 'small-towns-smaller-lives', '#b6f03c'),
+  RECORD('Vintage', 'vintage', '#f2b632'),
+  RECORD('Whatever', 'whatever-2', '#3aa6a0'),
+  RECORD('Ramen', 'ramen', '#e04f7a'),
+  RECORD('Mundane', 'mundane', '#f4f2ed'),
+  RECORD('Yesterday', 'yesterday-1', '#7c6bd6'),
+  RECORD('Foggy Headed', 'foggy-headed', '#6f9fd8'),
 ];
 
 /* ---------- the pages ---------- */
