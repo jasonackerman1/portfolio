@@ -22,6 +22,15 @@ export const SCREENS = [
   { at: [2.9589, 1.4377, -2.567], size: [1.40, 0.7912], turn: -49.057, tilt: -5, seconds: 4, crop: [.141, .134, .722, .726], images: [3, 1, 2, 4, 5].map((n) => `img/work/amg${n}.webp`) },
 ];
 
+// Lights that shine on the floor. Their reflections slide as you move.
+export const GLINTS = [
+  { at: [0, 2.52, -3.4], color: [1, .62, .38] }, // JAYACK neon
+  { at: [3.83, 1.42, -0.55], color: [.7, .8, 1] }, // TV
+  { at: [2.96, 1.44, -2.57], color: [.8, .85, 1] }, // AMG touchscreen
+  { at: [-3.95, 1.75, -0.15], color: [.45, .55, .8] }, // window
+  { at: [3.7, 1.2, 1.86], color: [1, .7, .45] }, // sneaker wall
+];
+
 // The labels floating in the room. page: which page below it opens.
 export const PINS = [
   { page: 'dashboards', label: 'Dashboards', at: [-0.93, 1.44, -3.0] },
@@ -30,7 +39,7 @@ export const PINS = [
   { page: 'amg', label: 'Mercedes-Benz', at: [2.96, 1.95, -2.57] },
   { page: 'videos', label: 'Videos', at: [3.83, 0.83, -0.55] },
   { page: 'gallery', label: 'The Way I Am', at: [3.88, 2.09, -0.56] },
-  { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.98, 2.4] },
+  { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
 ];
 
 /* ---------- the pages ---------- */

@@ -5,19 +5,24 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 5 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 6 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
-A small dark loft you spin around in (no zoom). Walnut slats on the front wall only, plain black side walls, graffiti back wall with QUEENS as a hand-done tag. Desk with DeadMaus neon; bigger, sparser gaming pegboard; old TV; Pac-Man; one skyline in four kinds of light; hip-hop names wall with show posters taped over it; turntables against the wall; Mindless Tees store (one table, two mannequins, a rack each side); sneaker wall with Jason's 14 pairs; TV playing the project videos; AMG touchscreen. Labels open full-screen black pages (`#shop`, `#videos`, `#amg`...). Everything else is decor.
+Round 6 over round 5:
+- Back wall: the big QUEENS is now a hand-style tag traced from `_reference/graffiti/images-4.jpg` (it carries someone's (c)); subway sign hangs over the turntables.
+- Store: display forms instead of mannequins (DeadMaus, DeadMeat), racks with SelfMade and MT, brighter folded shirts.
+- Hip-hop names wall faded, posters spread out. Lounge: green sectional, round table with a TR-808, spray cans and Hulkbuster. Pegboard: real hooks, Zapper, GameCube and PlayStation pads, no cords. Monitors on arms.
+- Living room effects (`js/studio.js`): head movement with real depth, TV light that follows the video, humming neon, floor reflections that slide, dust. All off when the visitor's device asks for reduced motion.
 
 ## Open questions for Jason
-1. Is the hand-style QUEENS tag right, or does he want full wildstyle (needs 3 to 5 references)?
+1. Does he know who made the QUEENS tag, and is he fine using it publicly?
 2. Does he have a bigger copy of the hip-hop names graphic?
-3. Any Knicks or Mets piece in the room? They are out right now.
+3. Any Knicks or Mets piece in the room?
+4. Are the ambient effects strong enough?
+5. Add sound next (low beat, neon buzz, city noise; off until the visitor turns it on)?
 
 ## Ideas for later
 - An elevator to more floors.
 - Sound: a low beat, neon buzz.
-- Jason may send wildstyle or piece references for the QUEENS lettering (`_room-source/queens2.py`).
 
 ## Shop links (checked 2026-12-16)
 Jason's Storenvy shop is open. Society6 closed his store, so those designs are shown with no buy link.

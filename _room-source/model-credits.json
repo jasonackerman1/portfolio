@@ -327,5 +327,89 @@
   "url": "https://sketchfab.com/3d-models/4c453f8527384c718f652a9f04067119",
   "license": "by",
   "mb": 1.8
+ },
+ "sofagreen": {
+  "name": "Sofa",
+  "by": "GreenG",
+  "url": "https://sketchfab.com/3d-models/c7a0c35f4f0b49f8b4fea273f9014001",
+  "license": "by",
+  "mb": 4.8
+ },
+ "sofagrey": {
+  "name": "Modern  Sofa",
+  "by": "3dimentionalben",
+  "url": "https://sketchfab.com/3d-models/ac92f6e97eaa43c4ad6cb8f7c65ac43f",
+  "license": "by",
+  "mb": 10.9
+ },
+ "sofa8": {
+  "name": "Sofa",
+  "by": "Urpo",
+  "url": "https://sketchfab.com/3d-models/80edec2de8c04a4fb335a48b550a2336",
+  "license": "by",
+  "mb": 1.9
+ },
+ "zapper": {
+  "name": "Nintendo Zapper Light Gun",
+  "by": "Matt Wilson",
+  "url": "https://sketchfab.com/3d-models/44dceff49a8b4397ac940a8fd470d471",
+  "license": "by",
+  "mb": 1.5
+ },
+ "zapper2": {
+  "name": "NES Zapper",
+  "by": "Thomas Fugier",
+  "url": "https://sketchfab.com/3d-models/2a0e016f3deb40d3aebec797f3ac2bce",
+  "license": "by",
+  "mb": 1.9
+ },
+ "tr808": {
+  "name": "TR-808",
+  "by": "VictorBorgions",
+  "url": "https://sketchfab.com/3d-models/577cb95c8d78491795918d06e0afe05b",
+  "license": "by",
+  "mb": 4.3
+ },
+ "ps2pad": {
+  "name": "PS2 Controller Update",
+  "by": "Jeffrey fan 2000",
+  "url": "https://sketchfab.com/3d-models/f354633476a840a1bf0d775a22f854bb",
+  "license": "by",
+  "mb": 0.2
+ },
+ "gcpad": {
+  "name": "Gamecube Controller",
+  "by": "CoryRichards",
+  "url": "https://sketchfab.com/3d-models/21983501bac64993ac09cdc7936ffdf2",
+  "license": "by",
+  "mb": 1.1
+ },
+ "gcpad2": {
+  "name": "Gamecube Controller",
+  "by": "kazouzou",
+  "url": "https://sketchfab.com/3d-models/09c0d345ded54435854d42080df4ebb7",
+  "license": "by",
+  "mb": 259.3
+ },
+ "noguchi": {
+  "name": "Noguchi Coffee Table",
+  "by": "3D M\u00e4dchen",
+  "url": "https://sketchfab.com/3d-models/8f8a3dbd45534152b5771c36cc4742d9",
+  "license": "by",
+  "mb": 1.0
+ },
+ "giotto": {
+  "name": "Giotto-C Coffee Table",
+  "by": "Digital_MHC",
+  "url": "https://sketchfab.com/3d-models/f440fa9d5c074f3aa6af5902c71d109d",
+  "license": "by",
+  "mb": 3.6
+ },
+ "atari": {
+  "name": "ATARI 2600",
+  "by": "Rusty Hardy",
+  "url": "https://sketchfab.com/3d-models/f9ec8aa8e4fa454cbbe821a23ca6e83d",
+  "license": "by",
+  "mb": 128.5
  }
 }
