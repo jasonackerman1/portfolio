@@ -1,4 +1,4 @@
-// You stand in the middle of a 360° picture and look around.
+// You stand in the middle of a 360° picture and spin around.
 // Live screens and floating dust sit on top of it.
 import * as THREE from 'three';
 import { SCREENS, roomPicture } from './content.js';
@@ -6,7 +6,7 @@ import { SCREENS, roomPicture } from './content.js';
 const EYE = new THREE.Vector3(0, 1.65, 0);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export async function createStudio({ canvas, pins, stops, time, onPick, onMove }) {
+export async function createLoft({ canvas, pins, list, time, onPick, onMove }) {
   const small = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -44,11 +44,20 @@ export async function createStudio({ canvas, pins, stops, time, onPick, onMove }
   });
 
   // screens that change pictures
+  const clips = [];
+  const place3d = (m, s) => { m.position.set(...s.at); m.rotation.set((s.tilt || 0) * Math.PI / 180, s.turn * Math.PI / 180, 0, 'YXZ'); scene.add(m); return m; };
   for (const s of SCREENS) {
+    if (s.video) { // plays silently once the visitor steps inside
+      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', src: s.video });
+      const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace;
+      const m = place3d(new THREE.Mesh(new THREE.PlaneGeometry(...s.size), new THREE.MeshBasicMaterial({ map: t, color: '#d0d0d0' })), s); m.visible = false;
+      v.addEventListener('playing', () => { m.visible = true; }, { once: true });
+      clips.push(v); continue;
+    }
     const maps = await Promise.all(s.images.map(load));
     const [cx, cy, cw, ch] = s.crop || [0, 0, 1, 1];
     for (const m of maps) { m.offset.set(cx, cy); m.repeat.set(cw, ch); }
-    const mesh = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...s.size), new THREE.MeshBasicMaterial({ map: maps[0], color: '#d2d2d2', transparent: true })); m.position.set(...s.at); m.rotation.set((s.tilt || 0) * Math.PI / 180, s.turn * Math.PI / 180, 0, 'YXZ'); scene.add(m); return m; };
+    const mesh = () => place3d(new THREE.Mesh(new THREE.PlaneGeometry(...s.size), new THREE.MeshBasicMaterial({ map: maps[0], color: '#cfcfcf', transparent: true })), s);
     const under = mesh(), over = mesh(); over.renderOrder = 1; let i = 0, since = 0;
     over.material.opacity = 0;
     ticks.push((now, dt) => {
@@ -69,27 +78,27 @@ export async function createStudio({ canvas, pins, stops, time, onPick, onMove }
   }
 
   /* ---------- looking around ---------- */
-  let yaw = 0, pitch = -.02, vy = 0, vp = 0, zoom = 1, shift = 0;
-  let tween = null, live = false, paused = false, open = false, raf = 0, last = 0, drag = null;
-  const base = () => (innerWidth / innerHeight < .8 ? 82 : 68);
-  const clampPitch = (v) => Math.max(-.75, Math.min(.75, v));
+  let yaw = 0, pitch = -.02, vy = 0, vp = 0;
+  let tween = null, live = false, paused = false, raf = 0, last = 0, drag = null;
+  const fov = () => (innerWidth / innerHeight < .8 ? 78 : 66);
+  const clampPitch = (v) => Math.max(-.55, Math.min(.5, v));
   const aim = (at) => { const d = new THREE.Vector3(...at).sub(EYE); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; };
   const ease = (t) => 1 - Math.pow(1 - t, 4);
   function glide(to, ms) {
     vy = vp = 0;
     if (to.yaw !== undefined) to.yaw = yaw + Math.atan2(Math.sin(to.yaw - yaw), Math.cos(to.yaw - yaw)); // shortest way round
-    const from = { yaw, pitch, zoom, shift };
+    const from = { yaw, pitch };
     tween = { from, to: { ...from, ...to }, t0: performance.now(), ms: calm ? 1 : ms };
   }
 
   /* ---------- pins ---------- */
-  const marks = stops.map((s) => {
+  const marks = list.map((s) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = s.personal ? 'pin personal' : 'pin'; b.textContent = s.label;
-    b.onclick = () => onPick(s);
-    b.onfocus = () => { if (b.matches(':focus-visible') && !open) glide({ ...aim(s.at) }, 700); };
+    b.type = 'button'; b.className = 'pin'; b.innerHTML = '<span></span>'; b.firstChild.textContent = s.label;
+    b.onclick = () => onPick(s, b);
+    b.onfocus = () => { if (b.matches(':focus-visible')) glide({ ...aim(s.at) }, 700); };
     pins.append(b);
-    return { b, p: new THREE.Vector3(...(s.pin || s.at)) };
+    return { b, p: new THREE.Vector3(...s.at) };
   });
   const v = new THREE.Vector3();
   function place() {
@@ -115,15 +124,13 @@ export async function createStudio({ canvas, pins, stops, time, onPick, onMove }
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (tween) {
       const k = Math.min(1, (now - tween.t0) / tween.ms), e = ease(Math.max(0, k)), { from: a, to: z } = tween;
-      yaw = a.yaw + (z.yaw - a.yaw) * e; pitch = a.pitch + (z.pitch - a.pitch) * e; zoom = a.zoom + (z.zoom - a.zoom) * e; shift = a.shift + (z.shift - a.shift) * e;
+      yaw = a.yaw + (z.yaw - a.yaw) * e; pitch = a.pitch + (z.pitch - a.pitch) * e;
       if (k >= 1) tween = null;
     } else if (!drag) {
       const damp = Math.exp(-4.5 * dt); yaw += vy * dt; pitch = clampPitch(pitch + vp * dt); vy *= damp; vp *= damp;
     }
     cam.rotation.set(pitch, yaw, 0);
-    cam.fov = base() * zoom;
-    const w = innerWidth, h = innerHeight, side = w > 700;
-    cam.setViewOffset(w, h, side ? shift * 230 : 0, side ? 0 : shift * h * .31, w, h); // keep the subject clear of the panel
+    cam.fov = fov(); cam.updateProjectionMatrix();
     for (const t of ticks) t(now / 1000, dt);
     cam.updateMatrixWorld();
     gl.render(scene, cam);
@@ -134,22 +141,13 @@ export async function createStudio({ canvas, pins, stops, time, onPick, onMove }
   document.addEventListener('visibilitychange', () => (document.hidden ? halt() : run()));
 
   /* ---------- input ---------- */
-  // Clicking the picture picks the stop you clicked closest to.
-  const dir = new THREE.Vector3(), to = new THREE.Vector3();
-  function under(e) {
-    dir.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
-    let best = null, gap = .2; // radians
-    for (const s of stops) { const g = dir.angleTo(to.set(...s.at).sub(EYE)); if (g < gap) { gap = g; best = s; } }
-    return best;
-  }
   canvas.addEventListener('pointerdown', (e) => {
-    if (!live || open || drag) return;
+    if (!live || drag) return;
     tween = null; vy = vp = 0; canvas.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, moved: false };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!live || open) return;
-    if (!drag) { if (e.pointerType === 'mouse') canvas.classList.toggle('over', !!under(e)); return; }
+    if (!live || !drag) return;
     if (e.pointerId !== drag.id) return;
     const k = cam.fov * Math.PI / 180 / innerHeight, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k, dt = Math.max(8, e.timeStamp - drag.t) / 1000;
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; canvas.classList.add('dragging'); onMove(); }
@@ -161,23 +159,21 @@ export async function createStudio({ canvas, pins, stops, time, onPick, onMove }
     const d = drag; drag = null; canvas.classList.remove('dragging');
     if (e.timeStamp - d.t > 90 || calm) vy = vp = 0;
     vy = Math.max(-4, Math.min(4, vy)); vp = Math.max(-2, Math.min(2, vp));
-    if (!d.moved && e.type === 'pointerup') { vy = vp = 0; const s = under(e); if (s) onPick(s); }
+    if (!d.moved) vy = vp = 0;
   };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (live && !open) { tween = null; zoom = Math.max(.5, Math.min(1.1, zoom * Math.exp(e.deltaY * .001))); } }, { passive: false });
+  canvas.addEventListener('wheel', (e) => e.preventDefault(), { passive: false }); // you stand still and spin
   canvas.addEventListener('keydown', (e) => {
     const s = { ArrowLeft: [.4, 0], ArrowRight: [-.4, 0], ArrowUp: [0, .2], ArrowDown: [0, -.2] }[e.key];
-    if (!s || !live || open) return;
+    if (!s || !live) return;
     e.preventDefault(); onMove(); glide({ yaw: yaw + s[0], pitch: clampPitch(pitch + s[1]) }, 450);
   });
 
   run();
+  const tv = (on) => clips.forEach((v) => (on && live ? v.play().catch(() => {}) : v.pause()));
   return {
-    start() { live = true; zoom = 1; if (!calm) { yaw = .55; glide({ yaw: 0, pitch: -.02 }, 2600); } canvas.focus({ preventScroll: true }); },
-    focus(s) { open = true; vy = vp = 0; glide({ ...aim(s.at), zoom: s.zoom / 68, shift: 1 }, 1100); },
-    release() { open = false; glide({ zoom: 1, shift: 0 }, 900); },
-    pause(on) { paused = on; on ? halt() : run(); },
+    start() { live = true; tv(true); if (!calm) { yaw = .5; glide({ yaw: 0, pitch: -.02 }, 2600); } canvas.focus({ preventScroll: true }); },
+    pause(on) { paused = on; tv(!on); on ? halt() : run(); },
     setTime,
-    look(y, p = 0) { tween = null; yaw = y; pitch = p; }, // for testing
   };
 }

@@ -4,51 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jason Ackerman | The Loft</title>
-<meta name="description" content="Step into Jason Ackerman's Brooklyn loft: motion, eLearning, branding, dashboards, and apps.">
+<meta name="description" content="Step into Jason Ackerman's Brooklyn loft: Mercedes-Benz work, motion, branding, apps, and the Mindless Tees store.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0d14">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Josefin+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,500;125,800&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/studio.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.js"}}</script>
 </head>
-<body>
-<main id="studio" aria-label="Virtual studio">
-  <canvas id="view" tabindex="0" aria-label="The studio. Drag or use the arrow keys to look around."></canvas>
+<body class="waiting">
+<main id="loft">
+  <canvas id="view" tabindex="0" aria-label="The loft. Drag or use the arrow keys to look around."></canvas>
   <div id="pins"></div>
+  <header class="top">
+    <img src="img/logo.png" alt="Jayack" width="1504" height="504">
+    <a class="btn" href="#work">See all the work</a>
+  </header>
+  <p id="hint" class="hint">Drag to look around</p>
 </main>
 
-<header class="top">
-  <img src="img/logo.png" alt="Jayack" width="1504" height="504">
-  <button id="toList" class="btn" type="button">Just show me the work</button>
-</header>
-
-<p id="hint" class="hint">Drag to look around</p>
-<div id="times" class="times" role="group" aria-label="Time of day outside"></div>
-
 <section id="intro" class="intro">
-  <div>
-    <h1 id="name"></h1>
-    <p id="line"></p>
-    <button id="enter" class="btn btn-main" type="button" disabled>Turning the lights on</button>
-  </div>
+  <h1 id="name"></h1>
+  <p id="line"></p>
+  <button id="enter" class="btn btn-main" type="button" disabled>Turning the lights on</button>
 </section>
 
-<aside id="panel" class="panel" role="dialog" aria-labelledby="panelTitle" inert>
-  <button id="close" class="close" type="button" aria-label="Close">&times;</button>
-  <div id="panelBody"></div>
-</aside>
-
-<section id="list" class="list" hidden>
-  <div class="list-head">
-    <h2>The work</h2>
-    <button id="toRoom" class="btn" type="button">Back to the studio</button>
-  </div>
-  <div id="listBody"></div>
-  <p class="fine"><a href="credits.html">Credits for the photos and 3D models</a></p>
-</section>
+<div id="page" class="page" role="dialog" aria-modal="true" aria-labelledby="pageTitle" hidden>
+  <header class="page-top">
+    <a id="back" class="back" href="#"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M11 4 3 12l8 8M3 12h18" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Back<i> to the loft</i></span></a>
+    <img src="img/logo.png" alt="" width="1504" height="504">
+    <nav id="nav" aria-label="Work"></nav>
+  </header>
+  <div id="pageBody" class="page-body"></div>
+  <footer class="page-foot"><a href="credits.html">Credits</a></footer>
+</div>
 
 <noscript><p style="padding:2rem">This site needs JavaScript. My earlier work is at <a href="https://www.jayack.com/">jayack.com</a>.</p></noscript>
 <script type="module" src="js/main.js"></script>

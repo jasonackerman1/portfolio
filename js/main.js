@@ -1,71 +1,114 @@
-import { STOPS, ABOUT, TIMES } from './content.js';
+import { ABOUT, TIMES, PINS, PAGES, PRODUCTS } from './content.js';
 
 const $ = (id) => document.getElementById(id);
-const body = document.body;
-let studio = null, lastPin = null;
+const body = document.body, page = $('page');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+let loft = null, inside = false, cleanup = null, lastPin = null, trip = 0;
 
-$('name').textContent = ABOUT.name;
-$('line').textContent = ABOUT.line;
-body.classList.add('waiting');
-
-/* ---------- one project, as a page fragment ---------- */
 function el(tag, props = {}, ...kids) {
-  const n = Object.assign(document.createElement(tag), props);
-  n.append(...kids);
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (v !== undefined) (k in n ? (n[k] = v) : n.setAttribute(k, v));
+  n.append(...kids.filter(Boolean));
   return n;
 }
-function shots(images) {
-  return el('div', { className: 'shots' }, ...images.map((p) => {
-    const f = el('figure', { className: p.plain ? 'plain' : '' }, el('img', { src: p.src, alt: p.alt, loading: 'lazy' }));
-    if (p.caption) f.append(el('figcaption', { textContent: p.caption }));
-    return f;
-  }));
+$('name').textContent = ABOUT.name;
+$('line').textContent = ABOUT.line;
+
+/* ---------- building blocks ---------- */
+const lede = (p) => el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: p.title }), el('div', {}, ...(p.text || []).map((t) => el('p', { textContent: t }))));
+function shots(images, wide) {
+  return el('div', { className: `shots${wide ? ' wide' : images.length % 2 ? ' odd' : ''}` }, ...images.map((i) =>
+    el('figure', { className: i.plain ? 'plain' : '' }, el('img', { src: i.src, alt: i.alt, loading: 'lazy' }), i.caption && el('figcaption', { textContent: i.caption }))));
 }
-function work(stop, titleId) {
-  const a = el('article', { className: 'work' }, el('h2', { textContent: stop.title, id: titleId || '' }));
-  stop.text.forEach((t) => a.append(el('p', { textContent: t })));
-  for (const v of stop.videos || []) {
-    a.append(el('figure', { className: 'clip' },
-      el('div', { className: 'reel' }, el('iframe', { src: `https://player.vimeo.com/video/${v.id}?dnt=1&title=0&byline=0&portrait=0`, title: v.title, loading: 'lazy', allow: 'fullscreen; picture-in-picture' })),
-      el('figcaption', { textContent: v.title })));
+const sections = (p) => (p.sections || []).map((s) => el('section', { className: 'sec' }, s.title && el('h2', { textContent: s.title }), s.text && el('p', { textContent: s.text }), shots(s.images, s.wide)));
+const vimeo = (v, play) => el('iframe', { src: `https://player.vimeo.com/video/${v.id}?dnt=1&title=0&byline=0&portrait=0${play ? '&autoplay=1' : ''}`, title: v.title, allow: 'autoplay; fullscreen; picture-in-picture' });
+
+/* ---------- page types ---------- */
+const build = {
+  standard: (p) => [lede(p), p.video && el('div', { className: 'player' }, vimeo(p.video)), ...sections(p)],
+
+  tv(p) {
+    const snow = el('canvas', { width: 320, height: 180 }), screen = el('div', { className: 'player' }), now = el('div', { className: 'now', 'aria-live': 'polite' });
+    const g = snow.getContext('2d'), px = g.createImageData(320, 180);
+    let at = 0, run = 0, busy = 0;
+    const fizz = () => { for (let i = 0; i < px.data.length; i += 4) { px.data[i] = px.data[i + 1] = px.data[i + 2] = Math.random() * 210; px.data[i + 3] = 255; } g.putImageData(px, 0, 0); run = requestAnimationFrame(fizz); };
+    const rows = p.channels.map((c, i) => el('button', { type: 'button', onclick: () => tune(i, true) }, el('b', { textContent: i + 2 }), c.title));
+    async function tune(i, play) {
+      at = (i + p.channels.length) % p.channels.length;
+      const mine = ++busy, c = p.channels[at];
+      now.textContent = `Channel ${at + 2}: ${c.title}`;
+      rows.forEach((r, n) => r.setAttribute('aria-current', n === at));
+      if (play && !calm) { cancelAnimationFrame(run); snow.classList.add('on'); fizz(); }
+      screen.replaceChildren(vimeo(c, play), snow);
+      await wait(play ? 650 : 0);
+      if (mine === busy) { cancelAnimationFrame(run); snow.classList.remove('on'); }
+    }
+    const keys = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s && !e.target.closest('select')) { e.preventDefault(); tune(at + s, true); } };
+    addEventListener('keydown', keys);
+    cleanup = () => { removeEventListener('keydown', keys); cancelAnimationFrame(run); };
+    tune(0, false);
+    return [lede(p), screen,
+      el('div', { className: 'dial' }, now, el('button', { className: 'btn', type: 'button', textContent: 'Previous channel', onclick: () => tune(at - 1, true) }), el('button', { className: 'btn', type: 'button', textContent: 'Next channel', onclick: () => tune(at + 1, true) })),
+      el('ol', { className: 'guide' }, ...rows.map((r) => el('li', {}, r)))];
+  },
+
+  shop(p, filter) {
+    const rack = el('div', { className: 'rack' }), types = ['All', ...new Set(PRODUCTS.map((x) => x.type))];
+    const bar = types.map((t) => el('button', { type: 'button', textContent: t, onclick: () => show(t) }));
+    function show(t) {
+      bar.forEach((b) => b.setAttribute('aria-pressed', b.textContent === t));
+      rack.replaceChildren(...PRODUCTS.filter((x) => t === 'All' || x.type === t).map((x) => el('article', { className: 'item' },
+        el('div', { className: 'pic' }, el('img', { src: `img/shop/${x.image}.webp`, alt: `${x.name}, ${x.type.toLowerCase()}`, loading: 'lazy' }), x.worn && el('img', { className: 'worn', src: `img/shop/${x.worn}.webp`, alt: '', loading: 'lazy' })),
+        el('h3', { textContent: x.name }),
+        x.link && el('a', { className: 'btn buy', href: x.link, target: '_blank', rel: 'noopener', textContent: 'Buy on Storenvy', 'aria-label': `Buy ${x.name} on Storenvy (opens a new tab)` }))));
+    }
+    show(types.includes(filter) ? filter : 'All');
+    return [lede(p), el('div', { className: 'filters', role: 'group', 'aria-label': 'Show' }, ...bar), rack, ...sections(p)];
+  },
+
+  index() {
+    const thumb = (p) => p.kind === 'shop' ? 'img/shop/ph-deadmaus.webp' : p.kind === 'tv' ? 'img/work/amg7.webp' : (p.sections.find((s) => !s.images[0].plain) || p.sections[0]).images[0].src;
+    return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'All the work' })),
+      el('ul', { className: 'index' }, ...PAGES.map((p) => el('li', {}, el('a', { href: `#${p.id}` }, el('h2', { textContent: p.title }), el('img', { src: thumb(p), alt: '', loading: 'lazy' })))))];
+  },
+};
+
+/* ---------- moving between the loft and a page ---------- */
+// Every page has its own address (#shop, #videos...), so links and the browser's Back button work.
+const menu = el('select', { 'aria-label': 'Go to', onchange: () => { location.hash = menu.value; } }, el('option', { value: 'work', textContent: 'All the work' }), ...PAGES.map((p) => el('option', { value: p.id, textContent: p.title })));
+$('nav').append(menu);
+
+async function go() {
+  const [id, filter] = decodeURIComponent(location.hash.slice(1)).split('/'), p = PAGES.find((x) => x.id === id), mine = ++trip;
+  cleanup?.(); cleanup = null;
+  if (!p && id !== 'work') { // back to the loft
+    if (page.hidden) return;
+    body.classList.remove('reading', 'leaving');
+    loft?.pause(false);
+    await wait(420);
+    if (mine !== trip) return;
+    page.hidden = true; $('pageBody').replaceChildren();
+    $('loft').inert = false;
+    document.title = 'Jason Ackerman | The Loft';
+    (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
+    return;
   }
-  if (stop.images.length) a.append(shots(stop.images));
-  for (const m of stop.more || []) a.append(el('h3', { textContent: m.title }), el('p', { textContent: m.text }), shots(m.images));
-  return a;
+  const first = page.hidden;
+  if (first) { body.classList.add('leaving'); $('loft').inert = true; await wait(480); if (mine !== trip) return; }
+  $('pageBody').replaceChildren(...build[p ? p.kind || 'standard' : 'index'](p, filter).filter(Boolean));
+  menu.value = p ? p.id : 'work';
+  document.title = `${p ? p.title : 'All the work'} | Jason Ackerman`;
+  page.hidden = false; page.scrollTop = 0;
+  void page.offsetWidth; // let the fade start from the beginning
+  body.classList.add('reading'); body.classList.remove('leaving');
+  $('back').focus({ preventScroll: true });
+  if (first) { await wait(600); if (mine === trip) loft?.pause(true); }
 }
-
-/* ---------- panel ---------- */
-function openStop(stop) {
-  lastPin = document.activeElement;
-  $('panelBody').replaceChildren(work(stop, 'panelTitle'));
-  $('panel').scrollTop = 0;
-  $('panel').inert = false;
-  body.classList.add('open');
-  studio?.focus(stop);
-  $('close').focus({ preventScroll: true });
-}
-function closeStop() {
-  if (!body.classList.contains('open')) return;
-  body.classList.remove('open');
-  $('panel').inert = true;
-  $('panelBody').replaceChildren(); // also stops the video
-  studio?.release();
-  (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
-}
-$('close').onclick = closeStop;
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStop(); });
-
-/* ---------- plain list ---------- */
-function showList(on) {
-  closeStop();
-  if (on && !$('listBody').childElementCount) $('listBody').append(...STOPS.map((s) => work(s)));
-  $('list').hidden = !on;
-  studio?.pause(on);
-  history.replaceState(null, '', on ? '#work' : location.pathname + location.search);
-  (on ? $('toRoom') : $('toList')).focus({ preventScroll: true });
-}
-$('toList').onclick = () => showList(true);
-$('toRoom').onclick = () => showList(false);
+addEventListener('hashchange', go);
+$('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(); };
+addEventListener('popstate', () => { if (!location.hash) go(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !page.hidden) $('back').click(); });
 
 /* ---------- time of day ---------- */
 // Uses only the visitor's clock: estimates sunrise and sunset for the season.
@@ -78,30 +121,27 @@ function localTime(d = new Date()) {
   if (h < rise + 2.5) return 'morning';
   return h > set - 1.7 ? 'sunset' : 'day';
 }
-const asked = new URLSearchParams(location.search).get('time');
-let time = TIMES.some((t) => t.id === asked) ? asked : localTime();
-function showTime(id) {
-  time = id;
-  for (const b of $('times').children) b.setAttribute('aria-pressed', b.dataset.time === id);
-  studio?.setTime(id);
-}
-$('times').append(...TIMES.map((t) => { const b = el('button', { type: 'button', textContent: t.label }); b.dataset.time = t.id; b.onclick = () => showTime(t.id); return b; }));
-showTime(time);
+const asked = new URLSearchParams(location.search).get('time'), fixed = TIMES.includes(asked); // ?time=sunset, for testing
+if (!fixed) setInterval(() => loft?.setTime(localTime()), 60000);
 
 /* ---------- start ---------- */
 function enter() {
-  $('intro').classList.add('gone');
-  $('intro').inert = true;
+  inside = true;
+  $('intro').classList.add('gone'); $('intro').inert = true;
   body.classList.remove('waiting');
-  studio.start();
+  loft.start();
 }
 $('enter').onclick = enter;
-if (location.hash === '#work') showList(true);
+go();
 
 try {
-  const { createStudio } = await import('./studio.js');
-  studio = await createStudio({ canvas: $('view'), pins: $('pins'), stops: STOPS, time, onPick: openStop, onMove: () => $('hint').classList.add('gone') });
-  if (!$('list').hidden) studio.pause(true);
+  const { createLoft } = await import('./studio.js');
+  loft = await createLoft({
+    canvas: $('view'), pins: $('pins'), list: PINS, time: fixed ? asked : localTime(),
+    onPick: (p, b) => { lastPin = b; location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
+    onMove: () => $('hint').classList.add('gone'),
+  });
+  if (!page.hidden) loft.pause(true);
   $('enter').disabled = false;
   $('enter').textContent = 'Step inside';
 } catch (err) {
@@ -109,6 +149,6 @@ try {
   console.error(err);
   $('enter').disabled = false;
   $('enter').textContent = 'See the work';
-  $('enter').onclick = () => showList(true);
-  $('toRoom').hidden = true;
+  $('enter').onclick = () => { location.hash = 'work'; };
+  $('back').hidden = true;
 }

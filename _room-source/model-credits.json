@@ -215,5 +215,117 @@
   "url": "https://sketchfab.com/3d-models/888ced6566124a9bac98de87762f9cb8",
   "license": "by",
   "mb": 11.6
+ },
+ "manneq": {
+  "name": "Character Mannequin Male",
+  "by": "muh.nurzidan",
+  "url": "https://sketchfab.com/3d-models/41e10234ae604060964d137480e7f996",
+  "license": "by",
+  "mb": 0.1
+ },
+ "manneq2": {
+  "name": "Mannequin",
+  "by": "freddy1231",
+  "url": "https://sketchfab.com/3d-models/d2a062e37cd042599f58b2c3d2ebd4b3",
+  "license": "by",
+  "mb": 3.8
+ },
+ "blanktee": {
+  "name": "Tshirt",
+  "by": "Tabbuso",
+  "url": "https://sketchfab.com/3d-models/5a21282b2e454d1696547148f617d3d0",
+  "license": "by",
+  "mb": 10.9
+ },
+ "raglan": {
+  "name": "T-shirt",
+  "by": "Sirenko",
+  "url": "https://sketchfab.com/3d-models/00daf5abf6d44db9a310b8264ad0e834",
+  "license": "by",
+  "mb": 0.9
+ },
+ "hoodie": {
+  "name": "HoodieBaseModel",
+  "by": "Marashe",
+  "url": "https://sketchfab.com/3d-models/340b9e30d622464d8a27bd732ab8b75a",
+  "license": "by",
+  "mb": 234.5
+ },
+ "hanger": {
+  "name": "Wood Clothes Hanger",
+  "by": "ROH3D",
+  "url": "https://sketchfab.com/3d-models/3b5ada364d634aa18007f9c8d8dc79ce",
+  "license": "by",
+  "mb": 1.8
+ },
+ "cap": {
+  "name": "Baseball Cap",
+  "by": "oluwaphemi",
+  "url": "https://sketchfab.com/3d-models/3a131a461d01447d866c7ab119d1707b",
+  "license": "by",
+  "mb": 19.6
+ },
+ "cap2": {
+  "name": "Baseball Cap",
+  "by": "Scott VanArsdale",
+  "url": "https://sketchfab.com/3d-models/1c1d34d73fd94e6b9e8f82b1eb7194a0",
+  "license": "by",
+  "mb": 7.3
+ },
+ "monstera": {
+  "name": "Monstera Plant",
+  "by": "Asia Matusik",
+  "url": "https://sketchfab.com/3d-models/1bb9b5a233054c7b8bf57407ac92618d",
+  "license": "by",
+  "mb": 7.2
+ },
+ "pothos": {
+  "name": "Pothos Potted Plant - Money Plant",
+  "by": "AllQuad",
+  "url": "https://sketchfab.com/3d-models/e9832f38484f4f85b3f9081b51fa3799",
+  "license": "by",
+  "mb": 3.9
+ },
+ "hangplant": {
+  "name": "Hanging Planter",
+  "by": "rwmahr",
+  "url": "https://sketchfab.com/3d-models/56f4bacf85d546408bca4769306da814",
+  "license": "by",
+  "mb": 0.9
+ },
+ "vines": {
+  "name": "hanging plants 001",
+  "by": "catafest",
+  "url": "https://sketchfab.com/3d-models/154d1a04fbb7482186d19ebd8c984361",
+  "license": "by",
+  "mb": 2.3
+ },
+ "soundcraft": {
+  "name": "Stereo Mixer (Soundcraft SA-100)",
+  "by": "AleixoAlonso",
+  "url": "https://sketchfab.com/3d-models/328fc488ca014c4591dde2f79ae9d892",
+  "license": "by",
+  "mb": 8.3
+ },
+ "xbox360": {
+  "name": "xbox 360 controller (improvised) - Game Asset",
+  "by": "ScreamingHomie",
+  "url": "https://sketchfab.com/3d-models/86824064287b4c1fbc8810f5144b611e",
+  "license": "by",
+  "mb": 2.2
+ },
+ "megadrive": {
+  "name": "Low-Poly Sega Mega Drive",
+  "by": "niklas.glosen",
+  "url": "https://sketchfab.com/3d-models/f11afb3b0b114e6fab52e531a4d3ef6d",
+  "license": "by",
+  "mb": 1.0
+ },
+ "sonic": {
+  "name": "Sonic 2 Mega Drive Cartridge",
+  "by": "Naser",
+  "url": "https://sketchfab.com/3d-models/4c453f8527384c718f652a9f04067119",
+  "license": "by",
+  "mb": 1.8
  }
 }
