@@ -411,5 +411,19 @@
   "url": "https://sketchfab.com/3d-models/f9ec8aa8e4fa454cbbe821a23ca6e83d",
   "license": "by",
   "mb": 128.5
+ },
+ "amggt": {
+  "name": "Mercedes-Benz AMG GT-R (2017)",
+  "by": "SimonStrikesBack",
+  "url": "https://sketchfab.com/3d-models/2c21b97ff3dc4fc3b1ef9e4bb0164318",
+  "license": "by",
+  "mb": 4.4
+ },
+ "gullwing": {
+  "name": "Mercedes-Benz 300 SL Gullwing",
+  "by": "Lexyc16",
+  "url": "https://sketchfab.com/3d-models/505241c829c540a4921533000736904e",
+  "license": "by",
+  "mb": 3.5
  }
 }

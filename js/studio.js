@@ -1,5 +1,5 @@
 // You stand in the middle of a 360° picture and spin around.
-// Live screens and floating dust sit on top of it.
+// The live screen sits on top of it.
 import * as THREE from 'three';
 import { SCREENS, GLINTS, roomPicture } from './content.js';
 
@@ -75,9 +75,8 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   let blink = 8, neonAt = 1;
   ticks.push((now, dt) => {
     if (fading) { look.fade.value += dt / (calm ? .01 : 2.5); if (look.fade.value >= 1) finish(); }
-    sound.face(yaw);
     if (calm) return;
-    look.dj.value = sound.playing || look.dj.value !== 1 ? (sound.playing ? .3 + 2.2 * sound.beat() : look.dj.value + (1 - look.dj.value) * Math.min(1, dt * 3)) : 1; // shelf lights follow the record
+    look.dj.value += ((sound.playing ? .45 + 1.7 * sound.beat(now) : 1) - look.dj.value) * Math.min(1, dt * (sound.playing ? 22 : 3)); // shelf lights keep time with the record
     // the DeadMaus neon hums, and once in a while it stutters
     if (now > blink + .5) blink = now + 9 + Math.random() * 14;
     const t = now - blink, stutter = t > 0 && (t < .07 || (t > .3 && t < .36)) ? .35 : 1;
@@ -112,21 +111,6 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
       if (since > s.seconds) { since = 0; under.material.map = maps[i]; i = (i + 1) % maps.length; over.material.map = maps[i]; }
       over.material.opacity = i || since > 0 ? Math.min(1, since / .6) : 0;
     });
-  }
-
-  // dust at many depths, catching the light as it turns
-  if (!calm) {
-    const n = small ? 220 : 560, pos = new Float32Array(n * 3), kind = new Float32Array(n * 2), geo = new THREE.BufferGeometry();
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = .55 + 2.5 * Math.sqrt(Math.random()); pos.set([Math.cos(a) * r, .2 + Math.random() * 2.7, Math.sin(a) * r], i * 3); kind.set([Math.random() * 6.28, .5 + Math.random()], i * 2); }
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('kind', new THREE.BufferAttribute(kind, 2));
-    const clock = { value: 0 }, size = { value: 1 };
-    const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
-      uniforms: { clock, size }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'attribute vec2 kind; uniform float clock, size; varying float k; void main(){ vec3 p = position; p.x += .10 * sin(clock * .17 + kind.x * 3.); p.z += .10 * cos(clock * .13 + kind.x * 5.); p.y = .2 + mod(p.y + clock * .012 * kind.y, 2.7); vec4 m = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * m; gl_PointSize = clamp(size * kind.y * .0062 / -m.z, 1.6, 14.); k = (.35 + .65 * pow(.5 + .5 * sin(clock * .7 * kind.y + kind.x), 3.)) * smoothstep(.2, .6, -m.z) * smoothstep(2.9, 2.5, p.y); }',
-      fragmentShader: 'varying float k; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .86, .68, 1.) * (1. - smoothstep(.1, 1., d)) * min(1., k * 1.15); }',
-    }));
-    dust.frustumCulled = false; dust.renderOrder = 5; scene.add(dust);
-    ticks.push((now) => { clock.value = now; size.value = canvas.height / Math.tan(cam.fov * Math.PI / 360); });
   }
 
   /* ---------- looking around ---------- */

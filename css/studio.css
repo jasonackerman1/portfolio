@@ -42,21 +42,17 @@ body.leaving #loft,body.reading #loft{filter:blur(26px) brightness(.6);transform
 .deck{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(980px,calc(100% - 28px));display:grid;grid-template-columns:148px minmax(0,1fr) minmax(0,auto);gap:26px;align-items:center;padding:20px 64px 20px 22px;border-radius:14px;background:rgba(8,8,9,.93)}
 .record{position:relative;width:148px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#0d0d0e 0 1.5px,#1c1c1f 1.5px 3px);animation:spin 1.8s linear infinite paused}
 .record::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.20) 13%,transparent 19% 50%,transparent 58%,rgba(255,255,255,.16) 63%,transparent 69%)}
-.record i{position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#000 0 7%,transparent 8%),linear-gradient(90deg,transparent 46%,rgba(0,0,0,.55) 46% 54%,transparent 54%) 50% 0/100% 34% no-repeat,var(--label,#b6f03c)}
+.record img{position:absolute;inset:31%;width:38%;height:38%;border-radius:50%;object-fit:cover}
+.record::after{content:"";position:absolute;inset:48%;border-radius:50%;background:#000}
 .deck.playing .record{animation-play-state:running}
 @keyframes spin{to{transform:rotate(1turn)}}
-.song{font:800 1.375rem/1.15 var(--head);font-stretch:125%;overflow-wrap:anywhere}
-.artist{color:var(--dim);margin:2px 0 8px}
-.deck input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--lime);background:none;cursor:pointer}
-.deck-keys{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
-.deck .btn{background:#232428}
-.deck .btn:hover{background:var(--paper)}
-.deck .btn-go{background:var(--lime);color:#0b0d05;min-width:84px;justify-content:center}
-.vol{display:flex;align-items:center;gap:10px;flex:1 1 130px;max-width:190px;font-size:.9375rem}
-.crate{display:grid;grid-template-columns:repeat(4,44px);gap:8px}
-.crate button{width:44px;height:44px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#000 0 6%,var(--label) 7% 34%,#17171a 35%)}
-.crate button:hover{border-color:#7c7f86}
-.crate [aria-pressed=true]{border-color:var(--lime)}
+.spotify{min-height:152px;border-radius:12px;background:#17181a}
+.spotify iframe{display:block;border:0;border-radius:12px}
+.crate{display:grid;grid-template-columns:repeat(4,68px);gap:8px}
+.crate button{padding:0;border:0;border-radius:3px;background:#17181a;cursor:pointer;aspect-ratio:1;overflow:hidden}
+.crate img{display:block;width:100%;height:100%;object-fit:cover}
+.crate button:hover{outline:2px solid var(--paper);outline-offset:1px}
+.crate [aria-pressed=true]{outline:3px solid var(--lime);outline-offset:1px}
 .deck-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--paper);font-size:1.75rem;line-height:1;cursor:pointer}
 .deck-x:hover{background:#232428}
 .waiting #soundBtn{visibility:hidden}
@@ -128,13 +124,9 @@ body.reading .page{opacity:1;transform:none}
   .top-right{gap:6px}
   .wide{display:none}
   .slim{display:inline}
-  .deck{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:16px}
-  .record{width:84px}
-  .song{font-size:1.0625rem;padding-right:40px}
-  .deck-keys,.crate{grid-column:1/-1}
+  .deck{grid-template-columns:minmax(0,1fr);gap:12px;padding:56px 14px 14px}
+  .record{position:absolute;top:8px;left:14px;width:40px}
   .crate{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-  .crate button{width:100%;height:auto;aspect-ratio:1}
-  .deck .btn{padding:0 13px}
   .top img{width:108px}
   .top .btn{padding:0 14px;font-size:.9375rem}
   .pin span{font-size:.75rem;padding:7px 10px 6px}

@@ -5,22 +5,21 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 7 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 8 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
-Round 7 over round 6:
-- QUEENS wall relettered from the open-license font Sedgwick Ave Display (`queens4.py`). The old one was traced from a tag that carries a (c).
-- Mets banner, Knicks and Mr. Met pennants on the black wall over the Pac-Man machine.
-- "Play a record" at the turntables: 8 lo-fi tracks by HoliznaCC0 (public domain, in `audio/`), with the shelf lights following the beat.
-- Room sound: city, neon buzz, vinyl crackle (`js/sound.js`). Off until the visitor turns it on.
-- Stronger effects: real depth per pixel, TV light, neon flicker, floor reflections, dust, a step-inside move. All off for visitors who ask for reduced motion.
-- Known flaw: the wood slats bend slightly behind the chair and desk when the view shifts. The picture has nothing recorded behind them.
+Round 8 over round 7:
+- Back wall: Rob Anderson's mural "Greetings from Queens" (Fresh Meadows), from Jason's `_reference/graffiti` photo. Jason rejected three rounds of lettering made here. The mural belongs to the artist; he is credited, but no permission has been asked.
+- The Mercedes touchscreen stand is gone. A model AMG GT R on a lit stand opens the Mercedes page.
+- One 2.9 m video screen with a sharper reel. The Way I Am moved to the slat wall in that corner.
+- Record player plays real albums through Spotify (`RECORDS` in `js/content.js`). First up is the playlist "Lofi 90's Hip Hop" (90 songs, owned by Spotify user Skyler Lloyd, so it can change; a copy in Jason's own account would be safer), then seven albums. Visitors not signed in to Spotify get 20 to 30 second previews and a "Get Spotify" card. Full songs when signed in: not tested yet. The shelf lights keep time at a set tempo, because Spotify doesn't share its sound.
+- All made-up sound (city, neon buzz, crackle) and the floating dust are gone. Spray cans are off the coffee table.
+- Credits link shows only at the bottom of "All the work". It has to stay: the skyline photo and 3D models are free on the condition that their makers are credited.
 
 ## Open questions for Jason
-1. Does the music fit? Claude can't hear it; tracks were picked by tempo and drums.
-2. Are the effects strong enough now?
-3. Does he have a bigger copy of the hip-hop names graphic?
-4. Should the old (c) QUEENS tag also be removed from the public GitHub history (rounds 5 and 6)? It's off the site.
-5. Does he want a link to a Spotify playlist of his own? (An embedded Spotify player can't drive the room lights.)
+1. Any other albums for the crate? (He picked the playlist "Lofi 90's Hip Hop" by Skyler Lloyd; it plays first.)
+2. Should music start by itself when someone steps inside?
+3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
+4. A bigger copy of the hip-hop names graphic?
 
 ## Ideas for later
 - An elevator to more floors.
@@ -43,7 +42,7 @@ Jason's Storenvy shop is open. Society6 closed his store, so those designs are s
 | Hater, Meet the Villains, MT logo, Think | Show only, no link |
 
 ## Would make it better
-- Bigger originals of The Way I Am collages (the site's copies are 517 pixels wide) and the AMG Visualizer screens.
+- Bigger originals of The Way I Am collages (the site's copies are 517 pixels wide) and the AMG Visualizer screens (also the original video files; four of the seven are only 640 pixels wide on Vimeo).
 - A bigger copy of the hip-hop names graphic (ours is 315 pixels wide, enlarged and sharpened).
 - The `mercedes` reference folder is empty.
 

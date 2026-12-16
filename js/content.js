@@ -18,15 +18,13 @@ export const roomPicture = (time, small) => `img/room/loft-${time}-${small ? '4k
 // Live screens that sit exactly on top of the screens in the picture.
 // at: meters from where you stand (x right, y up from the floor, z behind you).
 export const SCREENS = [
-  { at: [3.826, 1.42, -0.55], size: [1.48, 0.8325], turn: -90, video: 'img/room/tv-loop.mp4' },
-  { at: [2.9589, 1.4377, -2.567], size: [1.40, 0.7912], turn: -49.057, tilt: -5, seconds: 4, crop: [.141, .134, .722, .726], images: [3, 1, 2, 4, 5].map((n) => `img/work/amg${n}.webp`) },
+  { at: [3.826, 1.64, -1.33], size: [2.9, 1.63125], turn: -90, video: 'img/room/tv-loop.mp4' },
 ];
 
 // Lights that shine on the floor. Their reflections slide as you move.
 export const GLINTS = [
   { at: [0, 2.52, -3.4], color: [1, .62, .38] }, // JAYACK neon
-  { at: [3.83, 1.42, -0.55], color: [.7, .8, 1] }, // TV
-  { at: [2.96, 1.44, -2.57], color: [.8, .85, 1] }, // AMG touchscreen
+  { at: [3.83, 1.64, -1.33], color: [1, 1.1, 1.3] }, // the big screen
   { at: [-3.95, 1.75, -0.15], color: [.45, .55, .8] }, // window
   { at: [3.7, 1.2, 1.86], color: [1, .7, .45] }, // sneaker wall
 ];
@@ -36,27 +34,27 @@ export const PINS = [
   { page: 'dashboards', label: 'Dashboards', at: [-0.93, 1.44, -3.0] },
   { page: 'branding', label: 'Branding and websites', at: [0, 1.53, -3.12] },
   { page: 'apps', label: 'Apps', at: [0.86, 1.59, -3.02] },
-  { page: 'amg', label: 'Mercedes-Benz', at: [2.96, 1.95, -2.57] },
-  { page: 'videos', label: 'Videos', at: [3.83, 0.83, -0.55] },
-  { page: 'gallery', label: 'The Way I Am', at: [3.88, 2.09, -0.56] },
-  { deck: true, label: 'Play a record', at: [-2.66, 1.34, 3.0] },
+  { page: 'amg', label: 'Mercedes-Benz', at: [3.5, 0.28, -2.22] },
+  { page: 'videos', label: 'Videos', at: [3.8, 0.86, -1.33] },
+  { page: 'gallery', label: 'The Way I Am', at: [2.86, 1.42, -3.42] },
+  { deck: true, label: 'Play a record', at: [-2.66, 1.36, 3.0] },
   { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
 ];
 
 /* ---------- the record player ---------- */
-// Lo-fi hip-hop by HoliznaCC0, released to the public domain (CC0).
-// To add your own, put a file in audio/ and add a line. color: the record's label.
-export const DECKS = [-2.66, 1.0, 3.04], NEON = [-2.84, 2.74, -3.4];
-const RECORD = (title, file, color) => ({ title, artist: 'HoliznaCC0', file: `audio/${file}.m4a`, color });
+// Albums and playlists on Spotify. To add one, open it in Spotify, choose Share,
+// copy the link, and turn .../album/ABC into spotify:album:ABC (playlists work too).
+// cover: the sleeve. bpm: how fast the shelf lights pulse.
+const COVER = 'https://i.scdn.co/image/';
 export const RECORDS = [
-  RECORD('Busted Jazz', 'busted-jazz', '#e2552c'),
-  RECORD('Small Towns Smaller Lives', 'small-towns-smaller-lives', '#b6f03c'),
-  RECORD('Vintage', 'vintage', '#f2b632'),
-  RECORD('Whatever', 'whatever-2', '#3aa6a0'),
-  RECORD('Ramen', 'ramen', '#e04f7a'),
-  RECORD('Mundane', 'mundane', '#f4f2ed'),
-  RECORD('Yesterday', 'yesterday-1', '#7c6bd6'),
-  RECORD('Foggy Headed', 'foggy-headed', '#6f9fd8'),
+  { title: 'Lofi 90’s Hip Hop', artist: 'Skyler Lloyd', uri: 'spotify:playlist:0RO75eA9m1xzrRXcSR8TAx', cover: COVER + 'ab67706c0000d72c1826b8facc2546c0dc7ccef8', bpm: 90 },
+  { title: 'The Infamous', artist: 'Mobb Deep', uri: 'spotify:album:1cCAb1vN8uUsdfEylVmTLs', cover: COVER + 'ab67616d00001e023789f564b75140c1fd2228cc', bpm: 93 },
+  { title: 'Illmatic', artist: 'Nas', uri: 'spotify:album:3kEtdS2pH6hKcMU9Wioob1', cover: COVER + 'ab67616d00001e0271d840defb002ed3b180f7cd', bpm: 90 },
+  { title: 'Raising Hell', artist: 'Run-D.M.C.', uri: 'spotify:album:4Cr9avXlgdIxL3gHfVZlAR', cover: COVER + 'ab67616d00001e027a08f983144a86115c4c0666', bpm: 100 },
+  { title: 'All World', artist: 'LL Cool J', uri: 'spotify:album:75oGBjE0TVxgdiXhU6J20M', cover: COVER + 'ab67616d00001e0283dccc4e02f26dc082a8f814', bpm: 98 },
+  { title: 'Legal Drug Money', artist: 'Lost Boyz', uri: 'spotify:album:6DciMZgZkLpqsjJUd5XgpF', cover: COVER + 'ab67616d00001e020e8ff2a0d62093254e884499', bpm: 92 },
+  { title: 'Ready to Die', artist: 'The Notorious B.I.G.', uri: 'spotify:album:2HTbQ0RHwukKVXAlTmCZP2', cover: COVER + 'ab67616d00001e020f51e29700232d57fe8a0830', bpm: 92 },
+  { title: 'Donuts', artist: 'J Dilla', uri: 'spotify:album:5fMlysqhFE0itGn4KezMBW', cover: COVER + 'ab67616d00001e0283bb78285449998bb974da45', bpm: 90 },
 ];
 
 /* ---------- the pages ---------- */
