@@ -98,7 +98,7 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   /* ---------- looking around ---------- */
   let yaw = 0, pitch = -.02, vy = 0, vp = 0;
   let tween = null, live = false, paused = false, raf = 0, last = 0, drag = null;
-  let wide = 0; // extra view at the door, which closes in as you step inside
+  let wide = 0; // extra view while you look in from the alley
   const fov = () => (innerWidth / innerHeight < .8 ? 78 : 66);
   const clampPitch = (v) => Math.max(-.55, Math.min(.5, v));
   const aim = (at) => { const d = new THREE.Vector3(...at).sub(EYE); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; };
@@ -148,7 +148,7 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     } else if (!drag) {
       const damp = Math.exp(-4.5 * dt); yaw += vy * dt; pitch = clampPitch(pitch + vp * dt); vy *= damp; vp *= damp;
     }
-    cam.rotation.set(pitch, yaw, 0); wide *= Math.exp(-1.6 * dt);
+    cam.rotation.set(pitch, yaw, 0); 
     cam.fov = fov() + wide; cam.updateProjectionMatrix();
     for (const t of ticks) t(now / 1000, dt);
     cam.updateMatrixWorld();
@@ -189,9 +189,11 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   });
 
   run();
-  const tv = (on) => clips.forEach((v) => (on && live ? v.play().catch(() => {}) : v.pause()));
+  const tv = (on, early) => clips.forEach((v) => (on && (live || early) ? v.play().catch(() => {}) : v.pause()));
   return {
-    start() { live = true; tv(true); if (!calm) { wide = 14;  yaw = .5; glide({ yaw: 0, pitch: -.02 }, 2600); } canvas.focus({ preventScroll: true }); },
+        // seen through the open door the room is far away; it comes closer as you walk in
+    peek(far) { wide = far; yaw = 0; pitch = -.02; tv(true, true); },
+    start() { live = true; tv(true); canvas.focus({ preventScroll: true }); },
     pause(on) { paused = on; tv(!on); on ? halt() : run(); },
     setTime,
   };

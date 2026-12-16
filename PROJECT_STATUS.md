@@ -5,7 +5,11 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 9 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 10 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+
+Round 10 over round 9:
+- **Entrance:** a grungy alley door (no branding outside, Jason's call) replaces the title screen. Click it and it swings open on the live loft, about 3 seconds, with Skip. Matches the visitor's time of day; the bulb flickers at night and sunset. His name shows for a few seconds once inside. Code in `js/alley.js`, pictures in `img/alley/`.
+- **Graffiti:** Jason's own QUEENS piece, made in ChatGPT (`_reference/graffiti/queens-chatgpt.png`), is the back wall (`loft10.py`). The subway sign came down because it covered the DeadMaus logo.
 
 Round 9 over round 8:
 - Back wall: real 5Pointz (Queens) graffiti from an openly licensed photo. Six options are in `_reference/graffiti-wall-options.jpg`; B is in the room. Swap with `wall=120|66|67|62|68|96` (A to F) in `loft9.py`, then re-render.
@@ -14,12 +18,14 @@ Round 9 over round 8:
 - The view no longer shifts with the mouse. That shift bent the wood slats. You only turn, so lines stay straight.
 - Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
+## Next
+- **Music:** drop YouTube (ads, and its player has to stay visible). Use MP3s in the repo as separate tracks visitors can skip, from sources that allow it, not ripped. Then: music starts on entering, muffled through the door and clear once inside, and the shelf lights follow the real beat.
+- **Videos** stay on Vimeo and must stay public. The originals are gone.
+
 ## Open questions for Jason
-1. Is graffiti wall B the keeper? (He saw the six options and said to push; B is live.)
-2. Does the music fit?
-3. Should music start by itself when someone steps inside?
-4. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
-5. Original video files? Four of the seven are only 640 pixels wide on Vimeo.
+1. Does the door open at the right speed?
+2. Which music source?
+3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
 
 ## Ideas for later
 - An elevator to more floors.

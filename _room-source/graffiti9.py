@@ -13,6 +13,10 @@ for n,q in Q.items():
     g=rng.normal(0,1,(H,W)).astype('float32'); g=.6*g+2.4*cv2.GaussianBlur(g,(0,0),1.5)+6*cv2.GaussianBlur(g,(0,0),5); m*=(1+.035*g)[...,None]   # the grain of the wall
     m=255*np.clip(m/255,0,1)**1.12*LIFT[n]*.80*np.interp(np.arange(H)/H,[0,.5,1],[1,.92,.50])[:,None,None]
     Image.fromarray(np.clip(m,0,255).astype('uint8')).save(f'art/wall_{n}.png')
+# Jason's own QUEENS piece, made in ChatGPT: wall=jay. Full width, no stretching; its top sits just under the ceiling trim.
+p=np.asarray(Image.open('../../_reference/graffiti/queens-chatgpt.png').convert('RGB')); h=round(W*p.shape[0]/p.shape[1]); m=cv2.resize(p,(W,h),interpolation=cv2.INTER_LANCZOS4).astype('float32'); m=cv2.addWeighted(m,1.35,cv2.GaussianBlur(m,(0,0),2.2),-.35,0)
+g=np.random.default_rng(5).normal(0,1,(h,W)).astype('float32'); g=.6*g+2.4*cv2.GaussianBlur(g,(0,0),1.5)+6*cv2.GaussianBlur(g,(0,0),5); m*=(1+.02*g)[...,None]; m=255*np.clip(m/255,0,1)**1.12*.66*np.interp(np.arange(h)/h,[0,.6,1],[1,.95,.62])[:,None,None]
+B=np.zeros((H,W,3),'float32')+10; y=H-h-int(.04*K); B[y:y+h]=m; Image.fromarray(np.clip(B,0,255).astype('uint8')).save('art/wall_jay.png'); print('jay',p.shape,'top at',(H-y)/K,'m')
 # his skate deck, cleaned up: the store photo is small, so find its edges again at 5x
 d=Image.open('../../img/shop/deck.webp').convert('RGBA'); d=d.crop(d.getbbox()); d=d.resize((d.width*5,d.height*5),Image.LANCZOS); a=np.asarray(d).astype('float32'); s=cv2.GaussianBlur(a[...,1]-a[...,2],(0,0),2.6); ink=np.clip((s-58)/16+.5,0,1)[...,None]; al=np.clip((cv2.GaussianBlur(a[...,3],(0,0),4)-128)/12+.5,0,1)[...,None]*255
 o=np.concatenate([np.array((16,16,17))*(1-ink)+np.array((150,205,38))*ink,al],2).astype('uint8'); Image.fromarray(o).rotate(-90,expand=True).save('art/deck9.png'); print('deck',o.shape)

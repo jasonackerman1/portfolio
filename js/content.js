@@ -15,6 +15,12 @@ export const ABOUT = {
 export const TIMES = ['morning', 'day', 'sunset', 'night'];
 export const roomPicture = (time, small) => `img/room/loft-${time}-${small ? '4k' : '8k'}.webp`;
 
+// The alley outside. doorway: left, top, right, bottom of the door, as a share of the picture.
+export const ALLEY = {
+  size: [2560, 1440], doorway: [.37344, .40486, .50977, .84792], flicker: ['night', 'sunset'],
+  picture: (time, part = '') => `img/alley/${time}${part && '-' + part}.webp`,
+};
+
 // Live screens that sit exactly on top of the screens in the picture.
 // at: meters from where you stand (x right, y up from the floor, z behind you).
 export const SCREENS = [

@@ -1,5 +1,6 @@
-import { ABOUT, TIMES, PINS, PAGES, PRODUCTS, RECORDS } from './content.js';
+import { ABOUT, ALLEY, TIMES, PINS, PAGES, PRODUCTS, RECORDS } from './content.js';
 import { createSound } from './sound.js';
+import { createAlley } from './alley.js';
 
 const $ = (id) => document.getElementById(id);
 const body = document.body, page = $('page');
@@ -108,7 +109,7 @@ async function go() {
     await wait(420);
     if (mine !== trip) return;
     page.hidden = true; $('pageBody').replaceChildren();
-    $('loft').inert = false;
+    $('loft').inert = !inside;
     document.title = 'Jason Ackerman | The Loft';
     (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
     return;
@@ -127,7 +128,7 @@ async function go() {
   if (first) { await wait(600); if (mine === trip) loft?.pause(true); }
 }
 addEventListener('hashchange', go);
-$('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(); };
+$('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(true); };
 addEventListener('popstate', () => { if (!location.hash) go(); });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!deck.hidden && !deck.classList.contains('mini')) $('deckClose').click(); });
 
@@ -146,30 +147,41 @@ const asked = new URLSearchParams(location.search).get('time'), fixed = TIMES.in
 if (!fixed) setInterval(() => loft?.setTime(localTime()), 60000);
 
 /* ---------- start ---------- */
-function enter() {
+const startTime = fixed ? asked : localTime();
+const alley = createAlley({ root: $('alley'), time: startTime, calm });
+let ready = false, knocked = false;
+$('loft').inert = true; // nothing inside can be reached until the door opens
+
+async function enter(quick) {
+  if (inside) return;
+  if (!ready) { knocked = true; $('knock').textContent = 'Opening'; return; } // the loft is still loading: open as soon as it can
   inside = true;
-  $('intro').classList.add('gone'); $('intro').inert = true;
-  body.classList.remove('waiting');
-  loft.start();
+  if (!quick) await alley.open(loft);
+  loft.peek(0); alley.remove(); body.classList.remove('waiting'); $('loft').inert = !page.hidden; loft.start();
+  if (!page.hidden) return;
+  $('hello').classList.add('on'); setTimeout(() => $('hello').classList.remove('on'), 4200);
 }
-$('enter').onclick = enter;
+$('enter').onclick = () => enter();
+$('skip').onclick = () => (inside ? alley.finish() : enter(true));
 go();
 
 try {
   const { createLoft } = await import('./studio.js');
   loft = await createLoft({
-    canvas: $('view'), pins: $('pins'), list: PINS, time: fixed ? asked : localTime(), sound,
+    canvas: $('view'), pins: $('pins'), list: PINS, time: startTime, sound,
     onPick: (p, b) => { lastPin = b; if (p.deck) openDeck(); else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
-    onMove: () => $('hint').classList.add('gone'),
+    onMove: () => { $('hint').classList.add('gone'); $('hello').classList.remove('on'); },
   });
   if (!page.hidden) loft.pause(true);
-  $('enter').disabled = false;
-  $('enter').textContent = 'Step inside';
+  ready = true; $('skip').hidden = false;
+  $('knock').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap the door' : 'Click the door';
+  if (knocked) enter();
 } catch (err) {
   // No 3D on this device: the work is still one click away.
   console.error(err);
-  $('enter').disabled = false;
-  $('enter').textContent = 'See the work';
+  $('knock').textContent = 'See the work';
+  $('enter').setAttribute('aria-label', 'See the work');
   $('enter').onclick = () => { location.hash = 'work'; };
+  if (knocked) location.hash = 'work';
   $('back').hidden = true;
 }

@@ -5,6 +5,7 @@ Jason Ackerman's portfolio as a Brooklyn loft you look around in. Plain HTML, CS
 - `js/content.js`: all the words, pictures, store products and room labels. Start here.
 - `js/studio.js`: looking around, labels, the TV, time-of-day fades.
 - `js/main.js`: the full-screen pages, the TV channels, the store, and picking the time of day from the visitor's clock.
+- `js/alley.js`: the opening screen. An alley picture with a hole where the door is, over the live loft. Pictures are in `img/alley/`.
 - `js/sound.js`: the record player, which uses YouTube's embedded player. The mixes are `RECORDS` in `content.js`.
 - `img/shop/`: product pictures. `img/room/tv-loop.mp4`: what the TV in the room plays.
 - `img/room/loft-*.webp`: the room at four times of day (8K for computers, 4K for phones).

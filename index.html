@@ -31,11 +31,18 @@
   </section>
 </main>
 
-<section id="intro" class="intro">
-  <h1 id="name"></h1>
-  <p id="line"></p>
-  <button id="enter" class="btn btn-main" type="button" disabled>Turning the lights on</button>
+<section id="alley" class="alley" aria-label="An alley with a metal door">
+  <div id="street" class="street">
+    <img id="outside" alt="">
+    <img id="door" class="leaf" alt="">
+    <img id="shut" class="cover" alt="">
+    <img id="dark" class="cover dark" alt="">
+    <button id="enter" class="knob" type="button" aria-label="Open the door"></button>
+  </div>
+  <p id="knock" class="hint">Loading</p>
+  <button id="skip" class="btn skip" type="button" hidden>Skip</button>
 </section>
+<div id="hello" class="hello"><h1 id="name"></h1><p id="line"></p></div>
 
 <div id="page" class="page" role="dialog" aria-modal="true" aria-labelledby="pageTitle" hidden>
   <header class="page-top">

@@ -30,11 +30,27 @@ body.leaving #loft,body.reading #loft{filter:blur(26px) brightness(.6);transform
 .btn:disabled{background:rgba(0,0,0,.5);color:var(--dim);cursor:wait}
 .hint{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:8px;background:rgba(0,0,0,.62);pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .hint.gone,.waiting .hint{opacity:0}
-.intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 var(--edge) clamp(44px,10vh,110px);background:linear-gradient(to top,rgba(0,0,0,.92) 4%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.1));transition:opacity .9s,visibility .9s}
-.intro h1{font-size:clamp(2.375rem,8.4vw,6.75rem)}
-.intro p{font-size:clamp(1.0625rem,1.8vw,1.375rem);max-width:36ch;margin:1rem 0 1.75rem;color:#dcdad5}
-.intro.gone{opacity:0;visibility:hidden}
-.waiting .top .btn{z-index:2}
+
+/* ---------- the alley ---------- */
+/* Back to front: the live loft, the alley with a hole where the door was, the door, the alley with the door shut. */
+.alley{position:fixed;inset:0;overflow:hidden}
+.alley::before{content:"";position:absolute;inset:0;background:#000;opacity:0}
+.street{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.street img{position:absolute;max-width:none}
+#outside,.cover{inset:0;width:100%;height:100%}
+.leaf{transform-origin:0 50%}
+.dark{opacity:0}
+.knob{position:absolute;padding:0;border:0;background:none;cursor:pointer}
+.knob:disabled{cursor:wait}
+.knob:focus-visible{outline-offset:6px}
+.waiting .alley .hint{opacity:1}
+.alley.opening .hint{opacity:0!important}
+.skip{position:absolute;top:calc(18px + env(safe-area-inset-top));right:var(--edge)}
+.waiting .top{visibility:hidden}
+.hello{position:fixed;left:var(--edge);bottom:clamp(84px,12vh,130px);max-width:calc(100vw - 2*var(--edge));padding:18px 22px;border-radius:10px;background:rgba(0,0,0,.62);pointer-events:none;opacity:0;transition:opacity .9s}
+.hello.on{opacity:1}
+.hello h1{font-size:clamp(1.75rem,4.6vw,3.5rem)}
+.hello p{margin-top:.5rem;color:#dcdad5;max-width:36ch}
 
 /* ---------- the record player ---------- */
 .top-right{display:flex;gap:8px}
@@ -60,7 +76,6 @@ body.leaving #loft,body.reading #loft{filter:blur(26px) brightness(.6);transform
 .deck.mini .deck-x{top:0;right:0}
 .deck-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--paper);font-size:1.75rem;line-height:1;cursor:pointer}
 .deck-x:hover{background:#232428}
-.waiting #soundBtn{visibility:hidden}
 
 /* ---------- full-screen pages ---------- */
 .page{position:fixed;inset:0;z-index:5;background:var(--black);overflow-y:auto;overscroll-behavior:contain;opacity:0;transform:translateY(22px);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
