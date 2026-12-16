@@ -3,7 +3,7 @@
 import { RECORDS } from './content.js';
 
 export function createSound(holder) {
-  let player = null, loading = null, at = 0, playing = false, held = false;
+  let player = null, loading = null, at = 0, playing = false, held = false, wanted = false;
   const told = new Set(), tell = () => told.forEach((f) => f());
   const next = () => api.play((at + 1) % RECORDS.length);
 
@@ -17,9 +17,10 @@ export function createSound(holder) {
           events: {
             onReady: () => { clearTimeout(late); done(player); },
             onStateChange: ({ data }) => {
-              if (data === YT.PlayerState.PLAYING && held) return player.pauseVideo();
-              const now = data === YT.PlayerState.PLAYING || (playing && data === YT.PlayerState.BUFFERING);
-              if (now !== playing) { playing = now; tell(); }
+              const S = YT.PlayerState;
+              if (data === S.PLAYING) { if (held) return api.pause(); wanted = true; skips = 0; }
+              if (data === S.PAUSED) wanted = false;
+              if (wanted !== playing) { playing = wanted; tell(); } // while an ad runs the player says "not started", so trust what was asked for
               if (data === YT.PlayerState.ENDED) next();
             },
             onError: () => { if (++skips < RECORDS.length) next(); }, // a mix was taken down: try the next one
@@ -38,9 +39,13 @@ export function createSound(holder) {
       const fresh = i !== at; at = i; tell();
       const p = await load();
       if (held) return;
+      wanted = true;
       if (fresh && p.getVideoData?.().video_id !== RECORDS[at].id) p.loadVideoById(RECORDS[at].id); else p.playVideo();
     },
-    pause() { player?.pauseVideo?.(); },
+    pause() {
+      wanted = false; if (playing) { playing = false; tell(); }
+      if (player?.getPlayerState?.() === -1) player.stopVideo(); else player?.pauseVideo?.(); // -1: an ad is playing
+    },
     hold(v) { held = v; if (v) api.pause(); }, // silent while a page with its own video is open
     // YouTube doesn't share the sound itself, so the shelf lights keep a steady head-nod tempo.
     beat(now) { return Math.exp(-4.2 * ((now * 1.45) % 1)); },
