@@ -3,7 +3,7 @@
 import { RECORDS } from './content.js';
 
 export function createSound(holder) {
-  let player = null, loading = null, at = 0, playing = false, held = false, wanted = false;
+  let player = null, loading = null, at = 0, playing = false, held = false, wanted = false, swapped = 0;
   const told = new Set(), tell = () => told.forEach((f) => f());
   const next = () => api.play((at + 1) % RECORDS.length);
 
@@ -19,7 +19,7 @@ export function createSound(holder) {
             onStateChange: ({ data }) => {
               const S = YT.PlayerState;
               if (data === S.PLAYING) { if (held) return api.pause(); wanted = true; skips = 0; }
-              if (data === S.PAUSED) wanted = false;
+              if (data === S.PAUSED && performance.now() - swapped > 3000) wanted = false; // changing records also reports a pause
               if (wanted !== playing) { playing = wanted; tell(); } // while an ad runs the player says "not started", so trust what was asked for
               if (data === YT.PlayerState.ENDED) next();
             },
@@ -40,7 +40,7 @@ export function createSound(holder) {
       const p = await load();
       if (held) return;
       wanted = true;
-      if (fresh && p.getVideoData?.().video_id !== RECORDS[at].id) p.loadVideoById(RECORDS[at].id); else p.playVideo();
+      if (fresh && p.getVideoData?.().video_id !== RECORDS[at].id) { swapped = performance.now(); p.loadVideoById(RECORDS[at].id); } else p.playVideo();
     },
     pause() {
       wanted = false; if (playing) { playing = false; tell(); }
