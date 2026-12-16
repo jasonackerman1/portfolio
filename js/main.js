@@ -76,19 +76,22 @@ const build = {
 };
 
 /* ---------- the record player ---------- */
-const deck = $('deck'), sound = createSound($('spotify'));
-RECORDS.forEach((q, i) => { const b = el('button', { type: 'button', title: `${q.title}, ${q.artist}`, onclick: () => spin(i) }, el('img', { src: q.cover, alt: '', loading: 'lazy' })); b.setAttribute('aria-label', `Play ${q.title} by ${q.artist}`); $('crate').append(b); });
+const deck = $('deck'), sound = createSound($('tube')), cover = (q) => `https://i.ytimg.com/vi/${q.id}/mqdefault.jpg`;
+RECORDS.forEach((q, i) => $('crate').append(el('button', { type: 'button', onclick: () => spin(i) }, el('img', { src: cover(q), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: q.title }), el('i', { textContent: q.artist })))));
 function showDeck() {
-  const q = RECORDS[sound.index];
-  $('label').src = q.cover; deck.classList.toggle('playing', sound.playing);
+  $('label').src = cover(RECORDS[sound.index]); deck.classList.toggle('playing', sound.playing);
   [...$('crate').children].forEach((b, i) => b.setAttribute('aria-pressed', i === sound.index));
   $('soundBtn').textContent = sound.playing ? 'Pause music' : 'Play music';
 }
 sound.onchange(showDeck); showDeck();
 function spin(i) { $('deckNote').hidden = true; return sound.play(i).catch(() => { $('deckNote').hidden = false; }); }
-function openDeck() { $('hint').classList.add('gone'); deck.hidden = false; $('crate').children[sound.index].focus({ preventScroll: true }); if (!sound.playing) spin(sound.index); }
-$('soundBtn').onclick = () => (sound.playing ? sound.pause() : openDeck());
-$('deckClose').onclick = () => { deck.hidden = true; (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true }); }; // the record keeps playing
+function openDeck() { $('hint').classList.add('gone'); deck.hidden = false; deck.classList.remove('mini'); $('deckClose').setAttribute('aria-label', 'Shrink the record player'); $('crate').children[sound.index].focus({ preventScroll: true }); if (!sound.playing) spin(sound.index); }
+$('soundBtn').onclick = () => (sound.playing ? sound.pause() : deck.hidden ? openDeck() : spin(sound.index));
+// Closing it while music plays leaves a small player in the corner. Closing that one stops the music.
+$('deckClose').onclick = () => {
+  if (sound.playing && !deck.classList.contains('mini')) { deck.classList.add('mini'); $('deckClose').setAttribute('aria-label', 'Stop the music'); } else { sound.pause(); deck.hidden = true; }
+  (lastPin?.isConnected ? lastPin : $('view')).focus({ preventScroll: true });
+};
 
 /* ---------- moving between the loft and a page ---------- */
 // Every page has its own address (#shop, #videos...), so links and the browser's Back button work.
@@ -126,7 +129,7 @@ async function go() {
 addEventListener('hashchange', go);
 $('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(); };
 addEventListener('popstate', () => { if (!location.hash) go(); });
-addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!deck.hidden) $('deckClose').click(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!deck.hidden && !deck.classList.contains('mini')) $('deckClose').click(); });
 
 /* ---------- time of day ---------- */
 // Uses only the visitor's clock: estimates sunrise and sunset for the season.

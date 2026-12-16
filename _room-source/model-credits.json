@@ -425,5 +425,82 @@
   "url": "https://sketchfab.com/3d-models/505241c829c540a4921533000736904e",
   "license": "by",
   "mb": 3.5
+ },
+ "man7": {
+  "name": "Mannequins",
+  "by": "dfdsfg",
+  "url": "https://sketchfab.com/3d-models/609c1fd942e24adf828f8ae0046f133c",
+  "license": "by",
+  "mb": 1.5
+ },
+ "man8": {
+  "name": "Character Mannequin Male",
+  "by": "muh.nurzidan",
+  "url": "https://sketchfab.com/3d-models/41e10234ae604060964d137480e7f996",
+  "license": "by",
+  "mb": 0.1
+ },
+ "man11": {
+  "name": "Mannequin",
+  "by": "freddy1231",
+  "url": "https://sketchfab.com/3d-models/d2a062e37cd042599f58b2c3d2ebd4b3",
+  "license": "by",
+  "mb": 3.8
+ },
+ "sweat": {
+  "name": "Sweatpants",
+  "by": "Shedmon",
+  "url": "https://sketchfab.com/3d-models/0ff94403111942889255f764cb97ba66",
+  "license": "by",
+  "mb": 2.7
+ },
+ "jeans17": {
+  "name": "Pants",
+  "by": "Shedmon",
+  "url": "https://sketchfab.com/3d-models/7fd8ec4bf7284833946c9c23b91616dc",
+  "license": "by",
+  "mb": 3.0
+ },
+ "trou15": {
+  "name": "Trousers For Ray II",
+  "by": "ChamberSu1996",
+  "url": "https://sketchfab.com/3d-models/836ccbe0600f44ceb0c7b4c217843fe4",
+  "license": "by",
+  "mb": 3.4
+ },
+ "cap11": {
+  "name": "Trucker Hat",
+  "by": "matheus pedreira",
+  "url": "https://sketchfab.com/3d-models/dbb5b0e0418540328423c616049c0f64",
+  "license": "by",
+  "mb": 8.0
+ },
+ "skate12": {
+  "name": "Classic skateboard",
+  "by": "Nom",
+  "url": "https://sketchfab.com/3d-models/bf473f9268004f6e929ef3f4bf258126",
+  "license": "by",
+  "mb": 6.1
+ },
+ "skate7": {
+  "name": "Skateboard [Sketchfab Texturing Challenge]",
+  "by": "Johnson Martin",
+  "url": "https://sketchfab.com/3d-models/cc02ca24d04147e29c0942830f74affc",
+  "license": "by",
+  "mb": 1.8
+ },
+ "sketchbk": {
+  "name": "sketchbook",
+  "by": "Kisielev Mikhail",
+  "url": "https://sketchfab.com/3d-models/4b41c6d29e3c4af9890d62344a3106d1",
+  "license": "by",
+  "mb": 3.5
+ },
+ "note9": {
+  "name": "Open Book",
+  "by": "Anwar Ali",
+  "url": "https://sketchfab.com/3d-models/7a4b9e1743714d6dab410e22e5884bf1",
+  "license": "by",
+  "mb": 0.1
  }
 }

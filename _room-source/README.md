@@ -1,14 +1,14 @@
 # How the loft is made
 
-**The current room is round 8, `loft8.py`,** made from `loft7.py` by `make8.py` (edit `make8.py`, run it, then render). The back wall is `mural8.py` and the car comes from `get4.py`; don't use `queens3.py`, which was traced from a copyrighted tag. After rendering, `layers.py` makes the distance and light pictures: render `loft8.py` with `depth=1 w=2048 s=2 o=depth`, and at `w=4096` as `l_base`, `l_notv` (`tvl=0`), `l_noneon` (`neon=0`) and `l_nodj` (`dj=0`), then run `layers.py depth` and `layers.py light`. Redo these whenever things move.
+**The current room is round 9, `loft9.py`,** made from `loft8.py` by `make9.py` (edit `make9.py`, run it, then render). The store is `store9.py`, the back wall and skate deck are `graffiti9.py` (photos in `_work/graf/`), and the newest models come from `get5.py`. Don't use `queens3.py`, which was traced from a copyrighted tag. After rendering, render again at `w=4096` as `l_base`, `l_notv` (`tvl=0`), `l_noneon` (`neon=0`) and `l_nodj` (`dj=0`), then run `layers.py light`. Redo these whenever things move. `_work/run9.sh` does all of it in about 20 minutes. (`layers.py depth` is no longer used.)
 
     python ../get2.py ; python ../get3.py ; python ../dl2.py      # mannequin, shirts, plants, walnut
     python ../cutout.py gaming funko-and-toys # cut photos from _reference out of their backgrounds
     python ../sneak.py                        # the sneaker photos
-    python ../mural8.py ; python ../screens4.py ; python ../sky4.py
+    python ../graffiti9.py ; python ../screens4.py ; python ../sky4.py
     python ../products.py                     # product pictures for the store
-    python ../loft8.py tod=night w=2400 s=40 o=test          # quick look
-    python ../loft8.py tod=night w=8192 s=64 t=.03 o=g_night # full size, about 3 minutes
+    python ../loft9.py tod=night w=2400 s=40 o=test          # quick look
+    python ../loft9.py tod=night w=8192 s=64 t=.03 o=g_night # full size, about 3 minutes
     python ../post3.py night out/g_night.png                 # glow, then both web sizes
 
 `wear.py` is the clothing. Shirt designs come from `_reference` (Illustrator files, exported to `_work/design/` with `pdftocairo`). A few small photo crops (posters, controllers, pennants) were made by hand in `_work/cut/`, so keep that folder.

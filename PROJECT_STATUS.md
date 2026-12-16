@@ -5,21 +5,21 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 8 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 9 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
-Round 8 over round 7:
-- Back wall: Rob Anderson's mural "Greetings from Queens" (Fresh Meadows), from Jason's `_reference/graffiti` photo. Jason rejected three rounds of lettering made here. The mural belongs to the artist; he is credited, but no permission has been asked.
-- The Mercedes touchscreen stand is gone. A model AMG GT R on a lit stand opens the Mercedes page.
-- One 2.9 m video screen with a sharper reel. The Way I Am moved to the slat wall in that corner.
-- Record player plays real albums through Spotify (`RECORDS` in `js/content.js`). First up is the playlist "Lofi 90's Hip Hop" (90 songs, owned by Spotify user Skyler Lloyd, so it can change; a copy in Jason's own account would be safer), then seven albums. Visitors not signed in to Spotify get 20 to 30 second previews and a "Get Spotify" card. Full songs when signed in: not tested yet. The shelf lights keep time at a set tempo, because Spotify doesn't share its sound.
-- All made-up sound (city, neon buzz, crackle) and the floating dust are gone. Spray cans are off the coffee table.
-- Credits link shows only at the bottom of "All the work". It has to stay: the skyline photo and 3D models are free on the condition that their makers are credited.
+Round 9 over round 8:
+- Back wall: real 5Pointz (Queens) graffiti from an openly licensed photo. Six options are in `_reference/graffiti-wall-options.jpg`; B is in the room. Swap with `wall=120|66|67|62|68|96` (A to F) in `loft9.py`, then re-render.
+- Store rebuilt after Jason's T-Pain screenshot (`store9.py`): two fully dressed mannequins with the DeadMaus cap, two low racks of mixed shirts, and a table with his skate deck and the cap (black only, the one he sells).
+- Desk: no figures, sticky notes or speaker; an open sketchbook. Batman and Spider-Man are by the old TV, the Batmobile is on the coffee table.
+- The view no longer shifts with the mouse. That shift bent the wood slats. You only turn, so lines stay straight.
+- Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
 ## Open questions for Jason
-1. Any other albums for the crate? (He picked the playlist "Lofi 90's Hip Hop" by Skyler Lloyd; it plays first.)
-2. Should music start by itself when someone steps inside?
-3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
-4. A bigger copy of the hip-hop names graphic?
+1. Is graffiti wall B the keeper? (He saw the six options and said to push; B is live.)
+2. Does the music fit?
+3. Should music start by itself when someone steps inside?
+4. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?
+5. Original video files? Four of the seven are only 640 pixels wide on Vimeo.
 
 ## Ideas for later
 - An elevator to more floors.

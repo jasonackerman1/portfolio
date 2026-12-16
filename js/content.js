@@ -21,14 +21,6 @@ export const SCREENS = [
   { at: [3.826, 1.64, -1.33], size: [2.9, 1.63125], turn: -90, video: 'img/room/tv-loop.mp4' },
 ];
 
-// Lights that shine on the floor. Their reflections slide as you move.
-export const GLINTS = [
-  { at: [0, 2.52, -3.4], color: [1, .62, .38] }, // JAYACK neon
-  { at: [3.83, 1.64, -1.33], color: [1, 1.1, 1.3] }, // the big screen
-  { at: [-3.95, 1.75, -0.15], color: [.45, .55, .8] }, // window
-  { at: [3.7, 1.2, 1.86], color: [1, .7, .45] }, // sneaker wall
-];
-
 // The labels floating in the room. page: which page below it opens.
 export const PINS = [
   { page: 'dashboards', label: 'Dashboards', at: [-0.93, 1.44, -3.0] },
@@ -42,19 +34,17 @@ export const PINS = [
 ];
 
 /* ---------- the record player ---------- */
-// Albums and playlists on Spotify. To add one, open it in Spotify, choose Share,
-// copy the link, and turn .../album/ABC into spotify:album:ABC (playlists work too).
-// cover: the sleeve. bpm: how fast the shelf lights pulse.
-const COVER = 'https://i.scdn.co/image/';
+// Lofi hip-hop mixes on YouTube. To add one, copy the part of the video's address
+// after "v=". Some videos don't allow playing on other sites, so try it first.
 export const RECORDS = [
-  { title: 'Lofi 90’s Hip Hop', artist: 'Skyler Lloyd', uri: 'spotify:playlist:0RO75eA9m1xzrRXcSR8TAx', cover: COVER + 'ab67706c0000d72c1826b8facc2546c0dc7ccef8', bpm: 90 },
-  { title: 'The Infamous', artist: 'Mobb Deep', uri: 'spotify:album:1cCAb1vN8uUsdfEylVmTLs', cover: COVER + 'ab67616d00001e023789f564b75140c1fd2228cc', bpm: 93 },
-  { title: 'Illmatic', artist: 'Nas', uri: 'spotify:album:3kEtdS2pH6hKcMU9Wioob1', cover: COVER + 'ab67616d00001e0271d840defb002ed3b180f7cd', bpm: 90 },
-  { title: 'Raising Hell', artist: 'Run-D.M.C.', uri: 'spotify:album:4Cr9avXlgdIxL3gHfVZlAR', cover: COVER + 'ab67616d00001e027a08f983144a86115c4c0666', bpm: 100 },
-  { title: 'All World', artist: 'LL Cool J', uri: 'spotify:album:75oGBjE0TVxgdiXhU6J20M', cover: COVER + 'ab67616d00001e0283dccc4e02f26dc082a8f814', bpm: 98 },
-  { title: 'Legal Drug Money', artist: 'Lost Boyz', uri: 'spotify:album:6DciMZgZkLpqsjJUd5XgpF', cover: COVER + 'ab67616d00001e020e8ff2a0d62093254e884499', bpm: 92 },
-  { title: 'Ready to Die', artist: 'The Notorious B.I.G.', uri: 'spotify:album:2HTbQ0RHwukKVXAlTmCZP2', cover: COVER + 'ab67616d00001e020f51e29700232d57fe8a0830', bpm: 92 },
-  { title: 'Donuts', artist: 'J Dilla', uri: 'spotify:album:5fMlysqhFE0itGn4KezMBW', cover: COVER + 'ab67616d00001e0283bb78285449998bb974da45', bpm: 90 },
+  { title: 'Timeless 90s beats: MF DOOM, Mobb Deep, Nas', artist: 'OMA', id: 'KiDrFwRgbqA' },
+  { title: 'A Tribe Called Quest, live lofi covers', artist: 'OMA', id: 'bdJskWtvAb4' },
+  { title: 'Nas lofi mix', artist: 'My Lofi Collection', id: 'dZDm-GONF1c' },
+  { title: '90s and 2000s hip-hop lofi', artist: 'LoFi Melodies Escapes', id: 'T--W_TyoHaA' },
+  { title: 'NYC jazz boom bap', artist: 'Fat Cat Beats', id: 'h3x-0qYBJJI' },
+  { title: 'Jazzy boom bap grooves', artist: 'Lofi Apes', id: 'wMB25P5m3SQ' },
+  { title: 'Soulful boom bap sessions', artist: 'Lofi Apes', id: 'N6gvLPsmduw' },
+  { title: 'Rare smooth 90s instrumentals', artist: 'Vei Beats', id: 'wFzbIyXdkr0' },
 ];
 
 /* ---------- the pages ---------- */
