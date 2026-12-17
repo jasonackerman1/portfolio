@@ -41,3 +41,6 @@ Everything runs from `_work/`, which is not in git (about 3 GB of downloads). Wi
 
 ## The buzzer voice
 `voice.py` makes `sfx/buzzer-1.mp3` to `-6.mp3`, one for each line in `BUZZER` in `js/content.js` (keep the two lists in the same order). It uses the open Kokoro voice (Apache 2.0). The model and its Python setup are in `_work/voice/`; run it from there with `env/bin/python ../../voice.py`. `_work/voice/hear.py`, run from the repo root, transcribes the results to check they can be understood.
+
+## The design book
+`pencil.py` is the pencil (wobbly lines, shading, guides) and `sketchbook.py` draws the 22 pages in `img/sketchbook/` from the finished work: logos from jayack.com, AMG Visualizer and video frames, and the shirt art in `img/sketch/`. Run it from `_work/sk` with `../env/bin/python ../../sketchbook.py`, plus page names to redo only some. Sources and fonts are in `_work/sk/`. Page order and captions: `DESIGNS` in `js/content.js`.

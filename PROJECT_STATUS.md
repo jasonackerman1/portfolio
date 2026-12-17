@@ -5,7 +5,7 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 12 plus the talking buzzer, OMA's hosted music and the old Mac résumé is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 12 plus the talking buzzer, OMA's hosted music, the old Mac résumé and the pencil design book is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
 **Buzzer voice:** the alley buzzer answers in a deep villain voice, six lines in order, with the words on screen. It's the open Kokoro AI voice (Apache 2.0), pitched down and run through a fake intercom. Lines: `BUZZER` in `js/content.js`; recordings: `sfx/`; made by `_room-source/voice.py` (steps in its README).
 
@@ -39,8 +39,10 @@ Round 9 over round 8:
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
 
 ## Open questions for Jason
-- Old Mac: Résumé, My story and LinkedIn were added from his own bio (2026-12-16), live. His bio said "15 years"; left out because it's probably out of date. Ask for the right number, and a personal email if he wants one public.
-- Real sketches to scan for the book (it shows his shirt designs now)?
+- **Guest book** (instead of a public email, his call): built into "Say hi" on the old Mac. Needs Jason to do `guestbook/SETUP.md` once with a personal Google account and send the web app address for `GUESTBOOK` in `js/content.js`. Until then the live site hides it; localhost shows a preview. Notes only appear after he ticks Approved.
+- Old Mac résumé: designing since 1998 (the year count updates itself). His bio said senior year, he later said junior year, 1998-99; the story says junior year.
+- **Design book:** 22 pencil pages redrawn from finished work, labeled that way on the page. Live since 2026-12-16.
+- Real sketchbook pages can be added to the design book if he ever digs them up.
 1. Is the slower door right?
 2. Did OMA say yes?
 3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?

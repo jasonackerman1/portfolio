@@ -119,7 +119,7 @@ const build = {
 
   async book() {
     const m = (await import('./desk.js')).designBook(el); cleanup = m.stop;
-    return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'Design book' }), el('div', {}, el('p', { textContent: 'Artwork from my T-shirt line, in ink. Click a page to turn it.' }))), m.node];
+    return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'Design book' }), el('div', {}, el('p', { textContent: 'Logos, screens, storyboards, and shirts, redrawn in pencil from the finished work. Click a page to turn it.' }))), m.node];
   },
 
   index() {
