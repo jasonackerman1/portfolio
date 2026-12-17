@@ -34,6 +34,8 @@ Round 9 over round 8:
 - The view no longer shifts with the mouse. That shift bent the wood slats. You only turn, so lines stay straight.
 - Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
+**Before every push: `python3 stamp.py`** (versions the scripts and styles, so browsers can't mix old and new files).
+
 ## Next
 - **Music: OMA gave written permission by email on 2026-12-16** to host the mix and split it into songs, no fee. Conditions: keep the credit and the links (YouTube and omaband.com, in the player and on the credits page). `OWN_MUSIC` is now true and `audio/` is out of `.gitignore`. OMA's permission covers the recordings; the original songwriters' rights are separate and not cleared. **Live since 2026-12-16.** To go back to the YouTube player, set `OWN_MUSIC` to false and delete `audio/`.
 - **Videos** stay on Vimeo and must stay public. The originals are gone.

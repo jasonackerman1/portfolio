@@ -20,3 +20,5 @@ To see another time of day, add `?time=morning`, `day`, `sunset` or `night` to t
 **Preview:** run `python3 _room-source/serve.py`, then open http://localhost:8123
 
 **Before launch:** remove the `noindex` line in `index.html`.
+
+**Before every push, run `python3 stamp.py`.** It puts a version on the scripts and styles so browsers can't mix old files with new ones (that once made the design book look empty).
