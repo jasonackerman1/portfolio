@@ -76,19 +76,21 @@ export const DESIGNS = [['DeadMaus', 'deadmaus'], ['SplatMaus', 'splatmaus'], ['
 // What is on the old Mac. links: [words, address].
 export const MAC = [
   { id: 'hello', name: 'Read me', icon: 'doc', text: ['Hi, I’m Jason. I design, animate, and build things people learn from.', 'I’ve made touchscreens for Mercedes-Benz showrooms, training videos, dashboards, brands for small businesses, a T-shirt line, and apps for travel baseball.', 'I also made this loft. There’s more hiding in it than you think.'] },
+  { id: 'resume', name: 'Résumé', icon: 'doc', text: ['I’ve worked with clients of all types. I’ve designed and animated hundreds of e-learning courses at Mercedes-Benz, and created corporate identities that gave start-ups instant credibility.', 'I’ve also designed for Lego, Nickelodeon, and the YMCA.', 'Jobs I’ve had along the way: designer, animator, clothing creator, copywriter, video producer, audio editor, and web developer.'], links: [['The rest is on LinkedIn', 'https://www.linkedin.com/in/jasonackermanny']] },
+  { id: 'story', name: 'My story', icon: 'doc', text: ['I fell for design as a kid, in community art programs and private lessons. Street art and graffiti always pulled me in, so I knew traditional art wasn’t my path.', 'In high school I started mixing art with technology. Senior year I took a graphic design class where we all worked together, and I knew this was what I wanted to do for the rest of my life.', 'Still is.'] },
   { id: 'work', name: 'Work', icon: 'folder', links: [['Mercedes-Benz', '#amg'], ['Videos', '#videos'], ['Branding and websites', '#branding'], ['Dashboards', '#dashboards'], ['Apps', '#apps'], ['Mindless Tees', '#shop'], ['The Way I Am', '#gallery']] },
-  { id: 'contact', name: 'Say hi', icon: 'mail', text: ['The best way to reach me is through my site.'], links: [['jayack.com', 'https://www.jayack.com/'], ['Mindless Tees on Storenvy', 'https://mindlesstees.storenvy.com/']] },
+  { id: 'contact', name: 'Say hi', icon: 'mail', text: ['LinkedIn is the best way to reach me.'], links: [['LinkedIn', 'https://www.linkedin.com/in/jasonackermanny'], ['jayack.com', 'https://www.jayack.com/'], ['Mindless Tees on Storenvy', 'https://mindlesstees.storenvy.com/']] },
   { id: 'trash', name: 'Trash', icon: 'trash', text: ['One guitar. Two mannequins with no heads. A room full of brick walls. Some posters nobody liked.'] },
 ];
 // The glass of the arcade cabinet, where the game's demo plays: top left, top right, bottom right, bottom left.
 export const CABINET = [[-3.7257, 1.0785, -2.3441], [-3.6371, 1.0785, -2.6529], [-3.339, 0.7861, -2.5674], [-3.4276, 0.7861, -2.2587]];
 
 /* ---------- the record player ---------- */
-// One 90-minute mix by OMA, 33 songs. On the public site it streams from OMA's own
-// YouTube video (MIX), and the list jumps to each song. On your computer it plays from
-// audio/, cut up by _room-source/split.py. If OMA gives permission to host it:
-// set OWN_MUSIC to true, take "audio" out of .gitignore, and push.
-export const OWN_MUSIC = false || ['localhost', '127.0.0.1'].includes(location.hostname);
+// One 90-minute mix by OMA, 33 songs. It plays from audio/, cut up by
+// _room-source/split.py, with OMA's written permission (December 16, 2026) to host it and split
+// it. The deal: keep OMA's credit and links. Set OWN_MUSIC to false to stream OMA's YouTube
+// video (MIX) with the same song list instead.
+export const OWN_MUSIC = true;
 export const MIX = '9LGnNDdjXRk';
 export const TRACKS = [
   ['Do For Love', '01-do-for-love', 154],

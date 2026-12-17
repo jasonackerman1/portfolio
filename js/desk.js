@@ -9,7 +9,7 @@ export function oldMac(el) {
     const shut = el('button', { type: 'button', className: 'mac-x', onclick: () => { w.hidden = true; icons.querySelector(`[data-id="${id}"]`)?.focus(); } }); shut.setAttribute('aria-label', `Close ${f.name}`);
     const bar = el('div', { className: 'mac-bar' }, shut, el('span', { textContent: f.name }));
     const body = el('div', { className: 'mac-body' }, ...(f.text || []).map((t) => el('p', { textContent: t })), f.links && el('ul', {}, ...f.links.map(([t, href]) => el('li', {}, el('a', { href, textContent: t, ...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' }) })))));
-    w = el('div', { className: 'mac-win', role: 'region' }, bar, body); w.setAttribute('aria-label', f.name); const n = wins.size; w.style.cssText = `left:${6 + n * 5 % 24}%;top:${9 + n * 7 % 30}%;z-index:${++z}`; wins.set(id, w); desk.append(w);
+    w = el('div', { className: 'mac-win', role: 'region' }, bar, body); w.setAttribute('aria-label', f.name); const n = wins.size; w.style.cssText = `left:${4 + n % 4 * 3}%;top:${8 + n % 3 * 4}%;z-index:${++z}`; wins.set(id, w); desk.append(w);
     let from = null; bar.onpointerdown = (e) => { if (e.target === shut) return; w.style.zIndex = ++z; bar.setPointerCapture(e.pointerId); from = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; };
     bar.onpointermove = (e) => { if (!from) return; w.style.left = `${Math.max(0, Math.min(desk.clientWidth - 60, e.clientX - from[0]))}px`; w.style.top = `${Math.max(24, Math.min(desk.clientHeight - 30, e.clientY - from[1]))}px`; }; bar.onpointerup = bar.onpointercancel = () => { from = null; }; w.onpointerdown = () => { w.style.zIndex = ++z; };
     shut.focus({ preventScroll: true });

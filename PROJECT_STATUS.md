@@ -5,7 +5,7 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 12 plus the talking buzzer is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 12 plus the talking buzzer, OMA's hosted music and the old Mac résumé is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
 
 **Buzzer voice:** the alley buzzer answers in a deep villain voice, six lines in order, with the words on screen. It's the open Kokoro AI voice (Apache 2.0), pitched down and run through a fake intercom. Lines: `BUZZER` in `js/content.js`; recordings: `sfx/`; made by `_room-source/voice.py` (steps in its README).
 
@@ -21,7 +21,7 @@ Round 11 over round 10:
 - **DeadMaus, an original arcade game** (`js/arcade.js`): the cabinet runs its demo and opens `#arcade` to play. Not a ROM: owning a cartridge doesn't cover putting the game on a public site.
 - Pegboard: every controller is a real 3D model now (the Game Boy Advance is his photo on a solid body).
 - The "Play a record" label is gone. Hovering over the turntables lights the shelf and shows the hand. Play music in the header still works.
-- **Music:** OMA's own YouTube video (`MIX`) with Jason's 33-song list, which jumps to each song (`js/tube.js`). On the live site YouTube showed an ad on almost every start and some skips; the player says so, keeps the chosen song, and always goes silent when closed. Doesn't start on entry on the public site.
+- **Music:** OMA's own YouTube video (`MIX`) with Jason's 33-song list, which jumps to each song (`js/tube.js`). On the live site YouTube showed an ad on almost every start and some skips; the player says so, keeps the chosen song, and always goes silent when closed. Doesn't start on entry on the public site. (Replaced later that day by the hosted songs.)
 
 Round 10 over round 9:
 - **Entrance:** a grungy alley door (no branding outside, Jason's call) replaces the title screen. Click it and it swings open on the live loft, about 3 seconds, with Skip. Matches the visitor's time of day; the bulb flickers at night and sunset. His name shows for a few seconds once inside. Code in `js/alley.js`, pictures in `img/alley/`.
@@ -35,11 +35,11 @@ Round 9 over round 8:
 - Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
 ## Next
-- **Full music version, ready but not published.** On Jason's computer the mix plays from 33 MP3s (`_room-source/split.py` -> `audio/`, 121 MB, git-ignored): starts on entry, muffled through the door, lights on the real beat, no ads. It needs OMA's permission, and the covers need to be cleared; OMA's site terms don't allow it. **Jason asked OMA on 2026-12-16; waiting for a reply** (contact@support.omaband.com, Instagram @oma.uk). If yes: set `OWN_MUSIC` to true, take `audio` out of `.gitignore`, push. Licensed boom bap beats are the fallback.
+- **Music: OMA gave written permission by email on 2026-12-16** to host the mix and split it into songs, no fee. Conditions: keep the credit and the links (YouTube and omaband.com, in the player and on the credits page). `OWN_MUSIC` is now true and `audio/` is out of `.gitignore`. OMA's permission covers the recordings; the original songwriters' rights are separate and not cleared. **Live since 2026-12-16.** To go back to the YouTube player, set `OWN_MUSIC` to false and delete `audio/`.
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
 
 ## Open questions for Jason
-- Contact info for the old Mac: it only links to jayack.com and the shop for now. Plan: a short, fun résumé (who he is, what he does, highlights, LinkedIn, maybe a personal email). Waiting on his LinkedIn link plus the text or a PDF of the profile. No phone, home address or work email.
+- Old Mac: Résumé, My story and LinkedIn were added from his own bio (2026-12-16), live. His bio said "15 years"; left out because it's probably out of date. Ask for the right number, and a personal email if he wants one public.
 - Real sketches to scan for the book (it shows his shirt designs now)?
 1. Is the slower door right?
 2. Did OMA say yes?

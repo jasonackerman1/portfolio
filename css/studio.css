@@ -233,18 +233,18 @@ body.painting .dock,body:has(#deck:not([hidden])) .dock{bottom:auto;top:calc(84p
 .mac-glass{border-radius:12px;padding:clamp(6px,1.2vw,14px);background:#3b3830}
 .mac-chin{height:clamp(44px,8vh,78px);display:flex;align-items:center;justify-content:flex-end}
 .mac-chin i{width:27%;height:7px;border-radius:3px;background:#57503f}
-.mac-desk{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;color:#111;font:500 clamp(.9375rem,1.7vw,1.125rem)/1.4 "Pixelify Sans",monospace;background:#e9e9e4 conic-gradient(#bdbdb8 25%,transparent 0 50%,#bdbdb8 0 75%,transparent 0) 0 0/4px 4px}
+.mac-desk{container-type:size;position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;color:#111;font:500 clamp(.9375rem,1.7vw,1.125rem)/1.4 "Pixelify Sans",monospace;background:#e9e9e4 conic-gradient(#bdbdb8 25%,transparent 0 50%,#bdbdb8 0 75%,transparent 0) 0 0/4px 4px}
 .mac-menu{position:relative;z-index:9999;display:flex;justify-content:space-between;padding:2px 12px;background:#fff;border-bottom:2px solid #111}
-.mac-icons{position:absolute;right:2.5%;top:13%;display:grid;gap:clamp(6px,1.6vh,16px);justify-items:center}
-.mac-icon{display:grid;justify-items:center;gap:5px;padding:5px;border:0;background:none;color:#111;font:inherit;cursor:pointer}
+.mac-icons{position:absolute;right:2.5%;top:max(8%,36px);bottom:1%;display:grid;align-content:space-between;font-size:min(1em,3.3cqh);justify-items:center}
+.mac-icon{display:grid;justify-items:center;gap:.5cqh;padding:.4cqh 5px;border:0;background:none;color:#111;font:inherit;cursor:pointer}
 .mac-icon span{padding:0 5px;background:#fff}
 .mac-icon:hover span,.mac-icon:focus-visible span{background:#111;color:#fff}
 .mac-icon:focus-visible{outline:0}
-.mac-icon i{width:38px;height:34px;border:2px solid #111;background:#fff}
+.mac-icon i{width:38px;height:min(34px,6.6cqh);border:2px solid #111;background:#fff}
 .mac-icon.folder i{box-shadow:inset 0 7px 0 #fff,inset 0 9px 0 #111}
-.mac-icon.doc i{width:30px;height:38px;background:repeating-linear-gradient(#fff 0 5px,#111 5px 7px)}
+.mac-icon.doc i{width:30px;height:min(38px,7.4cqh);background:repeating-linear-gradient(#fff 0 5px,#111 5px 7px)}
 .mac-icon.mail i{background:linear-gradient(32deg,transparent 48%,#111 48% 53%,transparent 53%) 0 0/50% 100% no-repeat,linear-gradient(-32deg,transparent 48%,#111 48% 53%,transparent 53%) 100% 0/50% 100% no-repeat,#fff;transform:none}
-.mac-icon.trash i{width:28px;height:36px;background:repeating-linear-gradient(90deg,#fff 0 5px,#111 5px 7px);border-top-width:6px}
+.mac-icon.trash i{width:28px;height:min(36px,7cqh);background:repeating-linear-gradient(90deg,#fff 0 5px,#111 5px 7px);border-top-width:6px}
 .mac-win{position:absolute;width:min(66%,470px);border:2px solid #111;background:#fff;box-shadow:3px 3px 0 #111}
 .mac-win[hidden]{display:none}
 .mac-bar{position:relative;display:flex;justify-content:center;padding:2px 34px;border-bottom:2px solid #111;background:repeating-linear-gradient(#fff 0 2px,#111 2px 3px,#fff 3px 4px);cursor:grab;touch-action:none;user-select:none}
@@ -253,7 +253,7 @@ body.painting .dock,body:has(#deck:not([hidden])) .dock{bottom:auto;top:calc(84p
 .mac-x::after{content:"";position:absolute;inset:-12px}
 .mac-x:active{background:#111}
 .mac-x:focus-visible{outline:2px solid #111;outline-offset:2px}
-.mac-body{padding:14px 16px;max-height:46vh;overflow:auto}
+.mac-body{padding:14px 16px;max-height:calc(88cqh - 54px);overflow:auto}
 .mac-body p+p,.mac-body p+ul{margin-top:.7em}
 .mac-body ul{padding-left:1.2em}
 .mac-body li{margin:.25em 0}
@@ -323,8 +323,9 @@ body.painting .dock,body:has(#deck:not([hidden])) .dock{bottom:auto;top:calc(84p
   .voice-line{font-size:46px;max-width:520px}
   .drums .keys{margin:0 0 16px}
   .drums{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-  .mac-desk{aspect-ratio:4/5}
-  .mac-icons{top:auto;bottom:3%;right:0;left:0;grid-auto-flow:column;justify-content:space-evenly}
+  .mac-desk{aspect-ratio:5/8}
+  .mac-body{max-height:46cqh}
+  .mac-icons{top:auto;bottom:2%;right:0;left:0;grid-template-columns:repeat(3,1fr);gap:6px 0;font-size:1em}
   .arcade{grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center}
   .arcade canvas{height:auto;width:min(100%,calc((100dvh - 250px)*.78))}
   .arcade h1,.arcade p{display:none}
