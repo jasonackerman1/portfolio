@@ -38,3 +38,6 @@ Everything runs from `_work/`, which is not in git (about 3 GB of downloads). Wi
 - The four lighting setups are the `T=dict(...)` block near the top of `loft.py`.
 - If a screen or a stop moves, update `js/content.js` too.
 - New models need a credit line in `credits.html`.
+
+## The buzzer voice
+`voice.py` makes `sfx/buzzer-1.mp3` to `-6.mp3`, one for each line in `BUZZER` in `js/content.js` (keep the two lists in the same order). It uses the open Kokoro voice (Apache 2.0). The model and its Python setup are in `_work/voice/`; run it from there with `env/bin/python ../../voice.py`. `_work/voice/hear.py`, run from the repo root, transcribes the results to check they can be understood.

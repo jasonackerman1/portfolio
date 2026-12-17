@@ -2,7 +2,7 @@
 // so when the door swings open you are looking at the real room.
 import { ALLEY, BUZZER } from './content.js';
 
-export function createAlley({ root, time, calm, onBuzz = () => {} }) {
+export function createAlley({ root, time, calm, onBuzz = () => {}, onOpen = () => {} }) {
   const $ = (id) => document.getElementById(id), street = $('street'), [W, H] = ALLEY.size, [x0, y0, x1, y1] = ALLEY.doorway;
   const hole = { x: x0 * W, y: y0 * H, w: (x1 - x0) * W, h: (y1 - y0) * H };
   const part = (id, name) => { const i = $(id); i.src = ALLEY.picture(time, name); return i.decode().catch(() => {}); };
@@ -12,7 +12,10 @@ export function createAlley({ root, time, calm, onBuzz = () => {} }) {
 
   // press the buzzer and somebody yells back
   let said = 0, quiet = 0; { const [a, b, c, d] = BUZZER.rect; Object.assign($('buzzer').style, { left: `${a * W - 14}px`, top: `${b * H - 14}px`, width: `${(c - a) * W + 28}px`, height: `${(d - b) * H + 28}px` }); Object.assign($('voice').style, { left: `${hole.x + hole.w / 2}px`, top: `${hole.y + hole.h * .42}px` }); }
-  $('buzzer').onclick = () => { onBuzz(); clearTimeout(quiet); const v = $('voice'); v.classList.remove('on'); setTimeout(() => { v.textContent = BUZZER.lines[said++ % BUZZER.lines.length]; v.classList.add('on'); quiet = setTimeout(() => v.classList.remove('on'), 3200); }, 800); };
+  $('buzzer').onclick = () => {
+    if (moving) return; const n = said++ % BUZZER.lines.length, v = $('voice'), spoken = onBuzz(n + 1, .8); clearTimeout(quiet); v.classList.remove('on');
+    quiet = setTimeout(async () => { v.textContent = BUZZER.lines[n]; v.classList.add('on'); const hush = said, long = await Promise.race([spoken, new Promise((r) => setTimeout(r, 1500, 0))]); if (hush === said) quiet = setTimeout(() => v.classList.remove('on'), Math.max(3200, (long || 0) * 1000 + 500)); }, 800);
+  };
 
   // fill the window, keeping the door in view on narrow screens
   let fit = { s: 1, x: 0, y: 0 }, moving = false;
@@ -38,6 +41,7 @@ export function createAlley({ root, time, calm, onBuzz = () => {} }) {
   return {
     finish: () => finish(),
     async open(loft, heard) {
+      onOpen();
       await pictures; clearTimeout(timer); moving = true; root.classList.add('opening');
       if (calm) { root.style.transition = 'opacity .4s'; root.style.opacity = 0; await new Promise((r) => setTimeout(r, 400)); return; }
       const w = innerWidth, h = innerHeight, big = Math.max(w / hole.w, h / hole.h) * 1.12, far = 46; // how much bigger the alley gets once you are through

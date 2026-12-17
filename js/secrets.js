@@ -34,5 +34,16 @@ export function createNoises() {
     zap: (t) => tone(1300, 180, t, .09, .05, 'square'), coo: (t) => { tone(430, 560, t, .10, .10); tone(520, 400, t + .11, .18, .10); }, gold: (t) => [660, 880, 1320].forEach((f, i) => tone(f, 0, t + i * .06, .12, .06, 'square')), start: (t) => [392, 523, 659].forEach((f, i) => tone(f, 0, t + i * .09, .12, .05, 'square')), over: (t) => [523, 392, 262].forEach((f, i) => tone(f, 0, t + i * .14, .18, .05, 'square')),
     secret: (t) => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0, t + i * .07, .22, .05, 'triangle')), spray: (t) => air('highpass', 3400, t, .10, .05, .7, .02),
   };
-  return (n) => { const t = up(); play[n]?.(t + .005); };
+  const clips = {}; let talking = null;
+  const noise = (n) => { const t = up(); play[n]?.(t + .005); };
+  noise.hush = () => { try { talking?.stop(); } catch { /* not started yet */ } talking = null; };
+  /** plays a recorded line after `wait` seconds and answers with how long it runs, or 0 if it can't play */
+  noise.speak = async (url, wait = 0) => {
+    noise.hush(); up(); const at = ctx.currentTime + wait, me = talking = ctx.createBufferSource();
+    try {
+      const b = await (clips[url] ||= fetch(url).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((a) => ctx.decodeAudioData(a)));
+      if (talking !== me) return 0; me.buffer = b; me.connect(ctx.destination); me.start(Math.max(at, ctx.currentTime)); return b.duration;
+    } catch { delete clips[url]; return 0; }
+  };
+  return noise;
 }

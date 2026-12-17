@@ -69,7 +69,8 @@ export const FINDS = [
   { id: 'party', name: 'party mode', what: 'Up, up, down, down...', hint: 'Gamers know the code. On a phone, tap the logo five times.' },
 ];
 // What someone yells back when you press the buzzer outside.
-export const BUZZER = { rect: [.5391, .5587, .5668, .6365], lines: ['Who is it?', 'It’s open. Push hard.', 'We don’t want any.', 'Is that the pizza? Come up!', 'You know that’s not a piano, right?', 'OK, now you’re just doing it for fun.'] };
+/** each line has a recording: sfx/buzzer-1.mp3, -2 and so on (made by _room-source/voice.py) */
+export const BUZZER = { rect: [.5391, .5587, .5668, .6365], lines: ['Who is it?', 'It’s open. Push hard.', 'We don’t want any.', 'Is that the pizza? Come upstairs.', 'You know that’s not a piano, right?', 'OK, now you’re just doing it for fun.'] };
 // The designs in the book on the desk. Pictures are in img/sketch/.
 export const DESIGNS = [['DeadMaus', 'deadmaus'], ['SplatMaus', 'splatmaus'], ['DeadMeat', 'deadmeat'], ['SelfMade', 'selfmade'], ['Think', 'think'], ['Hater Hater Motivator', 'haterhater'], ['Meet the Villains', 'meetthevillians'], ['MindBlown', 'mindblown'], ['MT', 'MT']].map(([name, image]) => ({ name, image }));
 // What is on the old Mac. links: [words, address].

@@ -5,7 +5,9 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 12 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 12 plus the talking buzzer is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+
+**Buzzer voice:** the alley buzzer answers in a deep villain voice, six lines in order, with the words on screen. It's the open Kokoro AI voice (Apache 2.0), pitched down and run through a fake intercom. Lines: `BUZZER` in `js/content.js`; recordings: `sfx/`; made by `_room-source/voice.py` (steps in its README).
 
 Round 12 over round 11: **12 hidden things to find**, with a counter that appears after the first one. Finding all 12 turns the neon sign gold.
 - In the room: turntables, DeadMaus arcade (now with cheese), Bat-Signal (click Batman by the old TV), TR-808 drum machine (coffee table), spray cans (tag the wall; saved only in that visitor's browser), Zapper or old TV (Pigeon Patrol), old Mac, design book, Mets banner (home run fireworks), neon sign switch.
@@ -37,8 +39,8 @@ Round 9 over round 8:
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
 
 ## Open questions for Jason
-- Contact info for the old Mac: it only links to jayack.com and the shop for now.
-- Real sketches to scan for the book (it shows his shirt designs now), and his own voice for the buzzer (text only now)?
+- Contact info for the old Mac: it only links to jayack.com and the shop for now. Plan: a short, fun résumé (who he is, what he does, highlights, LinkedIn, maybe a personal email). Waiting on his LinkedIn link plus the text or a PDF of the profile. No phone, home address or work email.
+- Real sketches to scan for the book (it shows his shirt designs now)?
 1. Is the slower door right?
 2. Did OMA say yes?
 3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?

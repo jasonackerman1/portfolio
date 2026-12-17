@@ -237,7 +237,7 @@ if (!fixed) setInterval(() => loft?.setTime(localTime()), 60000);
 
 /* ---------- start ---------- */
 const startTime = fixed ? asked : localTime();
-const alley = createAlley({ root: $('alley'), time: startTime, calm, onBuzz: () => { noise('buzzer'); finds.found('buzzer'); } });
+const alley = createAlley({ root: $('alley'), time: startTime, calm, onBuzz: (n, wait) => { noise('buzzer'); finds.found('buzzer'); return noise.speak(`sfx/buzzer-${n}.mp3`, wait); }, onOpen: () => noise.hush() });
 let ready = false, knocked = false;
 $('loft').inert = true; // nothing inside can be reached until the door opens
 
