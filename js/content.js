@@ -41,7 +41,7 @@ export const PINS = [
 // Hidden things to click. No label: the pointer changes, and some of them react.
 // box: two opposite corners, in meters. at: where to look when reached by keyboard.
 export const SECRETS = [
-  { id: 'deck', label: 'Play a record', box: [[-3.62, 0, 2.80], [-1.68, 1.30, 3.30]], at: [-2.66, 1.0, 3.05] },
+  { id: 'deck', label: 'Turntables: music on or off', box: [[-3.62, 0, 2.80], [-1.68, 1.30, 3.30]], at: [-2.66, 1.0, 3.05] },
   { id: 'arcade', label: 'Play DeadMaus, the arcade game', box: [[-3.90, 0, -2.84], [-3.02, 1.74, -2.02]], at: [-3.46, 1.0, -2.43] },
   { id: 'bat', label: 'Batman', box: [[-2.65, .50, -3.20], [-2.49, .67, -3.04]], at: [-2.57, .58, -3.12] },
   { id: 'drums', label: 'Play the drum machine', box: [[-2.31, .22, -1.03], [-1.97, .38, -.57]], at: [-2.14, .30, -.80] },
@@ -98,41 +98,46 @@ export const CABINET = [[-3.7257, 1.0785, -2.3441], [-3.6371, 1.0785, -2.6529], 
 // video (MIX) with the same song list instead.
 export const OWN_MUSIC = true;
 export const MIX = '9LGnNDdjXRk';
-export const TRACKS = [
-  ['Do For Love', '01-do-for-love', 154],
-  ['Runnin’', '02-runnin', 202],
-  ['Can I Kick It', '03-can-i-kick-it', 152],
-  ['Memory Lane', '04-memory-lane', 202],
-  ['Electric Relaxation', '05-electric-relaxation', 164],
-  ['93 ’til Infinity', '06-93-til-infinity', 189],
-  ['What They Do', '07-what-they-do', 212],
-  ['One Love', '08-one-love', 179],
-  ['C.R.E.A.M.', '09-cream', 122],
-  ['Invocation', '10-invocation', 152],
-  ['Didn’t Cha Know', '11-didnt-cha-know', 176],
-  ['Life’s a Bitch', '12-lifes-a-bitch', 166],
-  ['Footsteps in the Dark', '13-footsteps-in-the-dark', 175],
-  ['Anti-Matter', '14-anti-matter', 269],
-  ['Get Down', '15-get-down', 187],
-  ['Hip 2 Da Game', '16-hip-2-da-game', 158],
-  ['Represent', '17-represent', 195],
-  ['Respiration', '18-respiration', 212],
-  ['Halftime', '19-halftime', 193],
-  ['Doomsday', '20-doomsday', 106],
-  ['Fu-Gee-La', '21-fu-gee-la', 185],
-  ['If I Ruled the World', '22-if-i-ruled-the-world', 181],
-  ['Regulate', '23-regulate', 152],
-  ['Hypnotize', '24-hypnotize', 63],
-  ['Juicy', '25-juicy', 86],
-  ['Big Poppa', '26-big-poppa', 140],
-  ['Gin and Juice', '27-gin-and-juice', 133],
-  ['Survival of the Fittest', '28-survival-of-the-fittest', 147],
-  ['One Time 4 Ya Mind', '29-one-time-4-ya-mind', 171],
-  ['Put It On', '30-put-it-on', 135],
-  ['It Ain’t Hard to Tell', '31-it-aint-hard-to-tell', 133],
-  ['The Look of Love', '32-the-look-of-love', 148],
-  ['Fall in Love', '33-fall-in-love', 201],
-].map(([title, file, seconds], i, all) => ({ title, artist: 'OMA', file: `audio/${file}.mp3`, seconds, start: all.slice(0, i).reduce((t, q) => t + q[2], 0) }));
+// [song, file, seconds, who made the original]. They play in this order, so move lines to change it.
+// Now sorted by Spotify plays of the originals (kworb.net, December 16, 2026), most played first,
+// except the opener: Survival of the Fittest, a Queens classic, is what plays as people walk in (Jason's pick).
+const SONGS = [
+  ['Survival of the Fittest', '28-survival-of-the-fittest', 147, 'Mobb Deep'], // 347 million
+  ['Hypnotize', '24-hypnotize', 63, 'The Notorious B.I.G.'], // 1784 million
+  ['Big Poppa', '26-big-poppa', 140, 'The Notorious B.I.G.'], // 1658 million
+  ['Juicy', '25-juicy', 86, 'The Notorious B.I.G.'], // 974 million
+  ['Regulate', '23-regulate', 152, 'Warren G and Nate Dogg'], // 714 million
+  ['C.R.E.A.M.', '09-cream', 122, 'Wu-Tang Clan'], // 611 million
+  ['Gin and Juice', '27-gin-and-juice', 133, 'Snoop Dogg'], // 595 million
+  ['Do For Love', '01-do-for-love', 154, '2Pac'], // 588 million
+  ['Can I Kick It', '03-can-i-kick-it', 152, 'A Tribe Called Quest'], // 388 million
+  ['Doomsday', '20-doomsday', 106, 'MF DOOM'], // 370 million
+  ['If I Ruled the World', '22-if-i-ruled-the-world', 181, 'Nas'], // 360 million
+  ['93 ’til Infinity', '06-93-til-infinity', 189, 'Souls of Mischief'], // 306 million
+  ['Didn’t Cha Know', '11-didnt-cha-know', 176, 'Erykah Badu'], // 283 million
+  ['Fu-Gee-La', '21-fu-gee-la', 185, 'Fugees'], // 241 million
+  ['Electric Relaxation', '05-electric-relaxation', 164, 'A Tribe Called Quest'], // 224 million
+  ['Runnin’', '02-runnin', 202, 'The Pharcyde'], // 189 million
+  ['It Ain’t Hard to Tell', '31-it-aint-hard-to-tell', 133, 'Nas'], // 148 million
+  ['Put It On', '30-put-it-on', 135, 'Big L'], // 143 million
+  ['Represent', '17-represent', 195, 'Nas'], // 124 million
+  ['Life’s a Bitch', '12-lifes-a-bitch', 166, 'Nas'], // 116 million
+  ['Get Down', '15-get-down', 187, 'Nas'], // 110 million
+  ['Footsteps in the Dark', '13-footsteps-in-the-dark', 175, 'The Isley Brothers'], // 109 million
+  ['Halftime', '19-halftime', 193, 'Nas'], // 85 million
+  ['Fall in Love', '33-fall-in-love', 201, 'Slum Village'], // 77 million
+  ['What They Do', '07-what-they-do', 212, 'The Roots'], // 76 million
+  ['Hip 2 Da Game', '16-hip-2-da-game', 158, 'Lord Finesse'], // 71 million
+  ['Memory Lane', '04-memory-lane', 202, 'Nas'], // 69 million
+  ['Invocation', '10-invocation', 152, 'Common'], // 64 million
+  ['Anti-Matter', '14-anti-matter', 269, 'King Geedorah'], // no count found, placed by guess
+  ['One Love', '08-one-love', 179, 'Nas'], // 50 million
+  ['One Time 4 Ya Mind', '29-one-time-4-ya-mind', 171, 'Nas'], // 33 million
+  ['Respiration', '18-respiration', 212, 'Black Star'], // 31 million
+  ['The Look of Love', '32-the-look-of-love', 148, 'Slum Village'], // 28 million
+];
+// OMA's YouTube video can only play in its own order.
+export const TRACKS = (OWN_MUSIC ? SONGS : [...SONGS].sort((a, b) => a[1].localeCompare(b[1]))).map(([title, file, seconds, from], i, all) => ({ title, from, artist: 'OMA', file: `audio/${file}.mp3`, seconds, start: all.slice(0, i).reduce((t, q) => t + q[2], 0) }));
 export const ARTIST_LINK = 'https://www.youtube.com/channel/UCgtSzqR7D0-BgEFcfhrmWVA?sub_confirmation=1';
 
 /* ---------- the pages ---------- */

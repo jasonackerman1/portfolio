@@ -141,7 +141,7 @@ function startSpray() {
 function stopSpray() { $('spray').hidden = true; body.classList.remove('painting'); loft.spray(false); $('view').focus({ preventScroll: true }); }
 function party() { if (!inside || !loft) return; const on = loft.party(); if (on) { noise('secret'); finds.found('party') || finds.say('Party mode. Same code turns it off.'); if (!sound.playing && own) spin(sound.index); } else finds.say('Party’s over.'); }
 const TOYS = { // what happens when you click something in the room
-  deck: () => { openDeck(); finds.found('deck'); }, paint: () => { startSpray(); finds.found('paint'); },
+  deck: () => { if (own) { noise('switch'); $('soundBtn').click(); } else openDeck(); finds.found('deck'); }, paint: () => { startSpray(); finds.found('paint'); },
   bat: () => { noise('lamp'); loft.face([-3.9, 2.35, .25]); loft.bat(); setTimeout(() => finds.found('bat'), 2600); },
   mets: () => { noise('bat'); noise('crowd'); loft.face([-3.9, 2.2, .1]); loft.fireworks(); finds.found('mets') || finds.say('That one is in the river.'); },
   sign: () => { noise('switch'); loft.sign(); finds.found('sign'); },
@@ -154,17 +154,27 @@ $('logo').onclick = () => { const t = performance.now(); taps = [...taps.filter(
 const deck = $('deck'), own = OWN_MUSIC, sound = own ? createSound() : createTube($('tube')), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 $('tube').hidden = own; $('record').hidden = !own; $('subscribe').href = ARTIST_LINK;
 TRACKS.forEach((q, i) => $('crate').append(el('button', { type: 'button', onclick: () => spin(i) }, el('i', { textContent: i + 1 }), el('b', { textContent: q.title }), el('i', { textContent: clock(q.seconds) }))));
-let shown = -1;
+let shown = -1, told = -1, fade = 0;
+// With our own music there is no player to open: the turntables and the button up top turn it on and off.
+// Each song introduces itself for a few seconds, with OMA's credit and links and a way to skip.
+const np = $('np'); $('npSub').href = ARTIST_LINK; $('npNext').onclick = () => spin(sound.index + 1);
+const rest = (ms = 7000) => { clearTimeout(fade); fade = setTimeout(() => (np.matches(':hover,:focus-within') ? rest(1500) : np.classList.remove('on')), ms); };
+function nowPlaying() {
+  if (!own) return;
+  if (!sound.playing) { told = -1; if (!np.matches(':focus-within')) np.classList.remove('on'); return; }
+  if (body.classList.contains('waiting') || $('hello').classList.contains('on') || !page.hidden || told === sound.index) return; // after the door and the welcome
+  told = sound.index; $('npSong').textContent = TRACKS[told].title; $('npFrom').textContent = `Cover by OMA. Original by ${TRACKS[told].from}${TRACKS[told].from.endsWith('.') ? '' : '.'}`; np.classList.add('on'); rest();
+}
 function showDeck() {
   deck.classList.toggle('playing', sound.playing); $('soundBtn').textContent = sound.playing ? 'Pause music' : 'Play music'; $('play').textContent = sound.playing ? 'Pause' : 'Play';
   $('clock').textContent = `${clock(sound.time)} / ${clock(sound.length)}`; if (!$('seek').matches(':active')) $('seek').value = sound.time / sound.length * 1000;
-  $('adNote').hidden = !sound.ad;
+  $('adNote').hidden = !sound.ad; nowPlaying();
   if (shown === sound.index) return;
   shown = sound.index; $('song').textContent = TRACKS[shown].title; $('artist').textContent = TRACKS[shown].artist;
   const list = $('crate'); [...list.children].forEach((b, i) => b.setAttribute('aria-pressed', i === shown)); const b = list.children[shown]; list.scrollTop = b.offsetTop - list.clientHeight / 2 + b.offsetHeight / 2;
 }
 sound.onchange(showDeck); showDeck();
-function spin(i) { $('deckNote').hidden = true; return sound.play(i).catch(() => { $('deckNote').hidden = false; }); }
+function spin(i) { $('deckNote').hidden = true; return sound.play(i).catch(() => { $('deckNote').hidden = false; if (own) finds.say('The music isn’t loading. An ad blocker or your network may be stopping it.', 6000); }); }
 function openDeck() {
   $('hint').classList.add('gone'); $('hello').classList.remove('on'); deck.hidden = false; deck.classList.remove('mini'); $('deckClose').setAttribute('aria-label', own ? 'Close the record player' : 'Shrink the record player');
   shown = -1; showDeck(); $('play').focus({ preventScroll: true });

@@ -36,6 +36,8 @@ Round 9 over round 8:
 
 **Before every push: `python3 stamp.py`** (versions the scripts and styles, so browsers can't mix old and new files).
 
+**Music, live since 2026-12-16:** clicking the turntables just turns the music on or off, with no player or track list. Each song shows its name, the original artist, OMA's credit and links, and Next song for about 7 seconds. Survival of the Fittest opens (Jason's pick: an iconic Queens song for the walk-in), then the rest by Spotify plays of the originals (`SONGS` in `js/content.js`). 12 of the 33 are by Queens artists: Nas (9; seven are Illmatic titles, plus If I Ruled the World; Get Down confirmed by Jason), A Tribe Called Quest (2), Mobb Deep (1). The old player is kept only for the YouTube fallback.
+
 ## Next
 - **Music: OMA gave written permission by email on 2026-12-16** to host the mix and split it into songs, no fee. Conditions: keep the credit and the links (YouTube and omaband.com, in the player and on the credits page). `OWN_MUSIC` is now true and `audio/` is out of `.gitignore`. OMA's permission covers the recordings; the original songwriters' rights are separate and not cleared. **Live since 2026-12-16.** To go back to the YouTube player, set `OWN_MUSIC` to false and delete `audio/`.
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
