@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 import { CABINET, SCREENS, SECRETS, roomPicture } from './content.js';
 import { GAME_SIZE, createGame } from './arcade.js';
+import { createLayer, createPaint, createSky } from './layers.js';
 
 const EYE = new THREE.Vector3(0, 1.65, 0);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export async function createLoft({ canvas, pins, list, time, sound, onPick, onMove }) {
+export async function createLoft({ canvas, pins, list, time, sound, noise, onPick, onMove }) {
   const small = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
@@ -26,44 +27,64 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   const big = !small && gl.capabilities.maxTextureSize >= 8192;
   const raw = async (src) => { const t = await loader.loadAsync(src); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
   const room = (id) => raw(roomPicture(id, !big));
-  const [first, glowTv, glowNeon, glowDj] = await Promise.all([room(time), raw('img/room/loft-glow-tv.webp'), raw('img/room/loft-glow-neon.webp'), raw('img/room/loft-glow-dj.webp')]);
+  const signPicture = (id) => raw(`img/room/loft-sign-${id}.webp`);
+  const [first, signOff, skyMask, wallMask, glowTv, glowNeon, glowDj] = await Promise.all([room(time), signPicture(time), raw('img/room/mask-sky.webp'), raw('img/room/mask-wall.webp'), raw('img/room/loft-glow-tv.webp'), raw('img/room/loft-glow-neon.webp'), raw('img/room/loft-glow-dj.webp')]);
 
   const look = {
     a: { value: first }, b: { value: first }, fade: { value: 0 }, tvMap: { value: glowTv }, neonMap: { value: glowNeon }, djMap: { value: glowDj }, dj: { value: 1 }, tv: { value: new THREE.Vector3(1, 1, 1) }, neon: { value: 1 },
+    offA: { value: signOff }, offB: { value: signOff }, gold: { value: 0 }, party: { value: 0 }, clock: { value: 0 }, thump: { value: 0 },
   };
   const walls = new THREE.Mesh(new THREE.SphereGeometry(40, 48, 32), new THREE.ShaderMaterial({
     uniforms: look, side: THREE.BackSide, depthWrite: false, depthTest: false,
     vertexShader: 'varying vec3 w; void main(){ w = position + cameraPosition; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
     fragmentShader: `
-      uniform sampler2D a, b, tvMap, neonMap, djMap; uniform float fade, neon, dj; uniform vec3 tv; varying vec3 w;
+      uniform sampler2D a, b, tvMap, neonMap, djMap, offA, offB; uniform float fade, neon, dj, gold, party, clock, thump; uniform vec3 tv; varying vec3 w;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      vec3 hue(float h){ return clamp(abs(fract(h + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }
       void main(){
         vec3 d = normalize(w - cameraPosition); vec2 uv = vec2(.5 + atan(d.x, -d.z) / 6.2831853, .5 + asin(clamp(d.y, -1., 1.)) / 3.14159265);
         vec3 c = mix(textureLod(a, uv, 0.).rgb, textureLod(b, uv, 0.).rgb, fade);
-        c += textureLod(tvMap, uv, 0.).rgb * (tv - 1.) + textureLod(neonMap, uv, 0.).rgb * (neon - 1.) + textureLod(djMap, uv, 0.).rgb * (dj - 1.);
+        // the neon's light: a sharp before-and-after near the sign, a soft map everywhere else
+        vec2 q = (uv - vec2(.3599854, .5419922)) / vec2(.0599365, .0878906), e = smoothstep(vec2(0.), vec2(.12), q) * smoothstep(vec2(0.), vec2(.12), 1. - q);
+        vec3 glow = textureLod(neonMap, uv, 0.).rgb; float near = e.x * e.y; if (near > 0.) glow = mix(glow, max(c - mix(textureLod(offA, q, 0.).rgb, textureLod(offB, q, 0.).rgb, fade), 0.), near);
+        float g1 = max(glow.r, max(glow.g, glow.b)); vec3 tint = mix(glow, mix(vec3(1., .62, .10), vec3(1., .93, .66), smoothstep(.45, .85, g1)) * min(g1 * 1.35, 1.1), gold); tint = mix(tint, hue(clock * .16) * g1, party); c += tint * neon - glow;
+        c += textureLod(tvMap, uv, 0.).rgb * (tv - 1.) + textureLod(djMap, uv, 0.).rgb * (dj - 1.);
+        if (party > .001) { // a mirror ball: the room dims and colored spots drift around it
+          float lum = dot(c, vec3(.3, .55, .15)); vec2 p = vec2((atan(d.x, -d.z) + clock * .22) * 5.4, asin(d.y) * 5.4 + .5); p.x += mod(floor(p.y), 2.) * .5; vec2 id = floor(p), f = fract(p) - .5; f.x *= max(.25, cos(asin(d.y)));
+          float spot = smoothstep(.36, .12, length(f)) * step(.42, hash(mod(id, vec2(64.)))); vec3 col = hue(hash(id + 7.) + clock * .03);
+          c = mix(c, c * .50 + c * hue(.62 + .18 * sin(clock * .35)) * .25 + spot * col * (.10 + 1.15 * lum) * (.75 + .5 * thump), party); }
         gl_FragColor = vec4(max(c, 0.), 1.);
       }`,
   }));
   walls.frustumCulled = false; walls.renderOrder = -10; scene.add(walls);
 
   let fading = false, wanted = time;
-  async function setTime(id) {
+  // the Bat-Signal and the fireworks need a dark sky, so they borrow the night for a while
+  let real = time, dark = false;
+  const setTime = (id) => { real = id; if (!dark) change(id); };
+  async function nightfall() { dark = true; await change('night'); while (fading) await new Promise((r) => setTimeout(r, 100)); }
+  const daybreak = () => { dark = false; change(real); };
+  async function change(id) {
     if (id === wanted) return;
     wanted = id;
     const map = await room(id);
     if (wanted !== id) { map.dispose(); return; }
     if (fading) finish();
+    look.offB.value = await signPicture(id); if (wanted !== id) { map.dispose(); return; }
     look.b.value = map; look.fade.value = 0; fading = true;
   }
-  function finish() { const old = look.a.value; look.a.value = look.b.value; look.fade.value = 0; fading = false; old.dispose(); }
-  let blink = 8, neonAt = 1;
+  function finish() { const old = look.a.value; look.a.value = look.b.value; look.offA.value = look.offB.value; look.fade.value = 0; fading = false; old.dispose(); }
+  let blink = 8, neonAt = 1, lit = true, flipped = -9, gold = false, party = false;
   ticks.push((now, dt) => {
     if (fading) { look.fade.value += dt / (calm ? .01 : 2.5); if (look.fade.value >= 1) finish(); }
-    if (calm) return;
+    look.clock.value = now; look.party.value += ((party ? 1 : 0) - look.party.value) * Math.min(1, dt * 1.8); look.thump.value = party && sound.playing ? sound.beat(now) : 0;
+    look.gold.value += ((gold ? 1 : 0) - look.gold.value) * Math.min(1, dt * 1.2);
+    if (calm) { look.neon.value = lit ? 1 : 0; return; }
     look.dj.value += ((sound.playing ? .45 + 1.7 * sound.beat(now) : hot === 'deck' ? 1.5 : 0) - look.dj.value) * Math.min(1, dt * (sound.playing ? 22 : 7)); // the shelf is dark until you find it, then keeps time with the record
     // the DeadMaus neon hums, and once in a while it stutters
     if (now > blink + .5) blink = now + 9 + Math.random() * 14;
-    const t = now - blink, stutter = t > 0 && (t < .07 || (t > .3 && t < .36)) ? .35 : 1;
-    neonAt += (stutter - neonAt) * Math.min(1, dt * 30); look.neon.value = neonAt * (.94 + .10 * Math.sin(now * 1.7) + .03 * Math.sin(now * 13.7));
+    const t = now - blink, stutter = t > 0 && (t < .07 || (t > .3 && t < .36)) ? .35 : 1, w1 = now - flipped, want1 = lit ? (w1 < .55 ? [0, 1, .1, .8, .2][Math.min(4, w1 * 9 | 0)] : stutter) : 0; // switching on, it struggles a little
+    neonAt += (want1 - neonAt) * Math.min(1, dt * 30); look.neon.value = neonAt * (.94 + .10 * Math.sin(now * 1.7) + .03 * Math.sin(now * 13.7));
   });
 
   // screens that change pictures
@@ -105,10 +126,17 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     ticks.push((now, dt) => { if (calm || cam.getWorldDirection(look1).dot(way) < .35) return; game.step(dt); if ((owed += dt) > 1 / 31) { owed = 0; game.draw(); t.needsUpdate = true; } });
   }
 
+  /* ---------- drawn into the room: the sky outside and paint on the wall ---------- */
+  const sky = createSky(createLayer({ corners: [[-10.9, 7.993, 8.6], [-10.9, 7.993, -8.9], [-10.9, -3.793, -8.9], [-10.9, -3.793, 8.6]], size: small ? [1024, 690] : [1600, 1078], mask: skyMask, rect: [1474 / 8192, 1 - 2499 / 4096, 2703 / 8192, 1 - 1557 / 4096], light: true, eye: EYE, scene, order: 2 }), { noise, calm });
+  const wall = createLayer({ corners: [[3.9, 3.4, 3.3], [-3.9, 3.4, 3.3], [-3.9, 0, 3.3], [3.9, 0, 3.3]], size: [1560, 680], mask: wallMask, rect: [2908 / 8192 + .5, 1 - 2704 / 4096, 5283 / 8192 + .5, 1 - 1455 / 4096], eye: EYE, scene, order: 2 }), paint = createPaint(wall, { noise }); wall.uniforms.power.value = .88;
+  ticks.push((now, dt) => { sky.tick(now, dt); paint.tick(dt); });
+  let spraying = false; const wallSpot = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const { origin: o, direction: d } = ray.ray; if (d.z < .05) return null; const k = (3.3 - o.z) / d.z; return [(3.9 - o.x - d.x * k) / 7.8 * 1560, (3.4 - o.y - d.y * k) / 3.4 * 680]; };
+  async function show(what) { const borrowed = real !== 'night' || dark; if (borrowed) await nightfall(); sky[what](); const wait = setInterval(() => { if (sky.busy) return; clearInterval(wait); if (dark) daybreak(); }, 1200); }
+
   /* ---------- hidden things to click ---------- */
   let hot = null;
   const boxes = SECRETS.map((q) => ({ q, box: new THREE.Box3(new THREE.Vector3(...q.box[0]), new THREE.Vector3(...q.box[1])) })), ray = new THREE.Raycaster(), hit = new THREE.Vector3();
-  const under = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); return boxes.find(({ box }) => ray.ray.intersectBox(box, hit))?.q || null; };
+  const under = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); let best = null, near = 1e9; for (const { q, box } of boxes) if (ray.ray.intersectBox(box, hit)) { const k = hit.distanceToSquared(EYE); if (k < near) { near = k; best = q; } } return best; };
   const warm = (id) => { hot = id; canvas.classList.toggle('found', !!id); };
 
   /* ---------- looking around ---------- */
@@ -179,11 +207,13 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   /* ---------- input ---------- */
   canvas.addEventListener('pointerdown', (e) => {
     if (!live || drag) return;
+    if (spraying) { const p = wallSpot(e); if (p) { canvas.setPointerCapture(e.pointerId); drag = { id: e.pointerId, spray: true }; tween = null; paint.down(...p); } return; }
     tween = null; vy = vp = 0; canvas.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, moved: false };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (live && !drag && e.pointerType === 'mouse') warm(under(e)?.id || null);
+    if (drag?.spray) { if (e.pointerId === drag.id) for (const q of e.getCoalescedEvents?.() || [e]) { const p = wallSpot(q); if (p) paint.to(...p); } return; }
+    if (live && !drag && !spraying && e.pointerType === 'mouse') warm(under(e)?.id || null);
     if (!live || !drag) return;
     if (e.pointerId !== drag.id) return;
     const k = cam.fov * Math.PI / 180 / innerHeight, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k, dt = Math.max(8, e.timeStamp - drag.t) / 1000;
@@ -193,10 +223,10 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
   });
   const drop = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null; canvas.classList.remove('dragging');
+    const d = drag; drag = null; canvas.classList.remove('dragging'); if (d.spray) { paint.up(); return; }
     if (e.timeStamp - d.t > 90 || calm) vy = vp = 0;
     vy = Math.max(-4, Math.min(4, vy)); vp = Math.max(-2, Math.min(2, vp));
-    if (!d.moved) { vy = vp = 0; const q = e.type === 'pointerup' && under(e); if (q) { warm(q.id); onPick(q, marks.find((m) => m.s.id === q.id).b); if (e.pointerType !== 'mouse') setTimeout(() => warm(null), 900); } }
+    if (!d.moved) { vy = vp = 0; const q = e.type === 'pointerup' && under(e); if (q) { warm(q.id); onPick(q, marks.find((m) => m.s === q || m.s.label === q.label).b); if (e.pointerType !== 'mouse') setTimeout(() => warm(null), 900); } }
   };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
   canvas.addEventListener('pointerleave', () => warm(null));
@@ -214,6 +244,11 @@ export async function createLoft({ canvas, pins, list, time, sound, onPick, onMo
     peek(far) { wide = far; yaw = 0; pitch = -.02; tv(true, true); },
     start() { live = true; tv(true); canvas.focus({ preventScroll: true }); },
     pause(on) { paused = on; tv(!on); on ? halt() : run(); },
-    setTime,
+    setTime, paint,
+    bat: () => show('signal'), fireworks: () => show('fireworks'),
+    sign(on = !lit) { lit = on; flipped = performance.now() / 1000; return lit; }, gold(on) { gold = on; },
+    party(on = !party) { party = on; return party; },
+    face(at, ms = 1100) { glide({ ...aim(at) }, ms); },
+    spray(on) { spraying = on; warm(null); canvas.classList.toggle('spraying', on); if (on) glide({ ...aim([.1, 1.75, 3.3]) }, 1200); },
   };
 }

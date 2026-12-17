@@ -1,4 +1,4 @@
-// DeadMaus, the arcade game. An original maze game: the mouse eats crumbs, the
+// DeadMaus, the arcade game. An original maze game: the mouse eats cheese, the
 // cats chase it, and a cheeseburger turns the tables. The cabinet in the loft runs
 // the demo; clicking it opens the same game to play.
 const MAZE = [
@@ -154,6 +154,7 @@ export function createGame(canvas, { demo = false, sound = () => {}, onChange = 
     g.strokeStyle = '#0b0d05'; g.lineWidth = .95; g.beginPath(); g.moveTo(1.1, -4.2); g.lineTo(1.1, 4.2); g.moveTo(1.1, 0); g.lineTo(6.4, 0); g.stroke(); g.restore();
     g.fillStyle = '#0b0d05'; g.beginPath(); g.roundRect(2.1, -1.05, 2.9, 2.1, 1); g.fill(); g.fillStyle = PAPER; g.fillRect(3.1, -.55, .9, 1.1); g.restore();
   }
+  function cheese(x, y) { g.fillStyle = '#ffd23e'; g.beginPath(); g.moveTo(x - 2.3, y + .5); g.lineTo(x + 2.1, y - 1.9); g.lineTo(x + 2.3, y + .5); g.closePath(); g.fill(); g.fillStyle = '#f2a51e'; g.fillRect(x - 2.3, y + .5, 4.6, 1.5); }
   function burger(x, y, r) {
     g.fillStyle = '#e8a33d'; g.beginPath(); g.arc(x, y - .1 * r, r, Math.PI, 0); g.fill(); g.fillStyle = '#6fcf2c'; g.fillRect(x - r * 1.05, y - .1 * r, r * 2.1, r * .22); g.fillStyle = '#7a3b16'; g.fillRect(x - r * .95, y + .14 * r, r * 1.9, r * .32); g.fillStyle = '#e8a33d'; g.beginPath(); g.roundRect(x - r * .95, y + .5 * r, r * 1.9, r * .42, [0, 0, r * .3, r * .3]); g.fill();
   }
@@ -178,7 +179,7 @@ export function createGame(canvas, { demo = false, sound = () => {}, onChange = 
     const [W, H] = GAME_SIZE; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#050607'; g.fillRect(0, 0, canvas.width, canvas.height);
     g.globalAlpha = s.mode === 'clear' && Math.sin(s.time * 14) > 0 ? .25 : 1; g.drawImage(walls, 0, 0); g.globalAlpha = 1; g.scale(scale, scale);
     say(String(s.score), 8, 13, 12, PAPER, 'left'); say(`Best ${Math.max(s.best, s.score)}`, W - 8, 13, 9, '#a7a9af', 'right');
-    s.crumbs.forEach((r, y) => r.forEach((c, x) => { if (c === '.') dot(px(x), py(y), 1.05, '#ffd9a0'); else if (c === 'o') burger(px(x), py(y), 3.9 + Math.sin(s.time * 6) * .45); }));
+    s.crumbs.forEach((r, y) => r.forEach((c, x) => { if (c === '.') cheese(px(x), py(y)); else if (c === 'o') burger(px(x), py(y), 3.9 + Math.sin(s.time * 6) * .45); }));
     const [mx, my] = spot(s.me), x = px(mx), y = py(my);
     if (s.mode === 'dead') bones(x, Math.min(Math.max(y, 40), H - 40), 7, 1 + Math.min(1, (2 - s.wait) * 1.6) * 1.6);
     else if (s.mode !== 'over') {

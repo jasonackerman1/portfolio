@@ -19,7 +19,7 @@
   <canvas id="view" tabindex="0" aria-label="The loft. Drag or use the arrow keys to look around."></canvas>
   <div id="pins"></div>
   <header class="top">
-    <img src="img/logo.png" alt="Jayack" width="1504" height="504">
+    <img id="logo" src="img/logo.png" alt="Jayack" width="1504" height="504">
     <div class="top-right"><button id="soundBtn" class="btn" type="button" >Play music</button><a class="btn" href="#work"><span class="wide">See all the work</span><span class="slim">All work</span></a></div>
   </header>
   <p id="hint" class="hint">Drag to look around</p>
@@ -42,11 +42,15 @@
     <img id="door" class="leaf" alt="">
     <img id="shut" class="cover" alt="">
     <img id="dark" class="cover dark" alt="">
+    <button id="buzzer" class="knob" type="button" aria-label="Press the buzzer"></button>
+    <p id="voice" class="voice-line" role="status"></p>
     <button id="enter" class="knob" type="button" aria-label="Open the door"></button>
   </div>
   <p id="knock" class="hint">Loading</p>
   <button id="skip" class="btn skip" type="button" hidden>Skip</button>
 </section>
+<div id="spray" class="spray" role="toolbar" aria-label="Spray paint" hidden></div>
+<div id="dock" class="dock"></div>
 <div id="hello" class="hello"><h1 id="name"></h1><p id="line"></p></div>
 
 <div id="page" class="page" role="dialog" aria-modal="true" aria-labelledby="pageTitle" hidden>

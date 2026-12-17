@@ -5,7 +5,13 @@
 A portfolio you look around in, inspired by wiscansinapparel.com. Not for landing a job: it's a place to show off high-end, fun web work. It will replace jayack.com (old WordPress site) when it's ready.
 
 ## Where it stands
-**Round 11 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+**Round 12 is live (pushed 2026-12-16): https://jasonackerman1.github.io/portfolio/**
+
+Round 12 over round 11: **12 hidden things to find**, with a counter that appears after the first one. Finding all 12 turns the neon sign gold.
+- In the room: turntables, DeadMaus arcade (now with cheese), Bat-Signal (click Batman by the old TV), TR-808 drum machine (coffee table), spray cans (tag the wall; saved only in that visitor's browser), Zapper or old TV (Pigeon Patrol), old Mac, design book, Mets banner (home run fireworks), neon sign switch.
+- In the alley: the buzzer. Anywhere: the Konami code, or five taps on the logo, for party mode.
+- The Bat-Signal and fireworks switch the room to night for a moment, then back.
+
 
 Round 11 over round 10:
 - The door opens slower: light leaks out, it gives an inch, sticks, then swings heavily. About 7 seconds, with Skip.
@@ -27,10 +33,12 @@ Round 9 over round 8:
 - Music: eight lofi hip-hop mixes through YouTube's player (`RECORDS` in `js/content.js`). Full length, no sign-in, ads possible. Many "90s hip-hop but it's lofi" remix videos block other sites. YouTube wants the player visible, so closing it leaves a small one in the corner.
 
 ## Next
-- **Full music version, ready but not published.** On Jason's computer the mix plays from 33 MP3s (`_room-source/split.py` -> `audio/`, 121 MB, git-ignored): starts on entry, muffled through the door, lights on the real beat, no ads. It needs OMA's permission, and the covers need to be cleared; OMA's site terms don't allow it. Contact: contact@support.omaband.com or Instagram @oma.uk. If yes: set `OWN_MUSIC` to true, take `audio` out of `.gitignore`, push. Licensed boom bap beats are the fallback.
+- **Full music version, ready but not published.** On Jason's computer the mix plays from 33 MP3s (`_room-source/split.py` -> `audio/`, 121 MB, git-ignored): starts on entry, muffled through the door, lights on the real beat, no ads. It needs OMA's permission, and the covers need to be cleared; OMA's site terms don't allow it. **Jason asked OMA on 2026-12-16; waiting for a reply** (contact@support.omaband.com, Instagram @oma.uk). If yes: set `OWN_MUSIC` to true, take `audio` out of `.gitignore`, push. Licensed boom bap beats are the fallback.
 - **Videos** stay on Vimeo and must stay public. The originals are gone.
 
 ## Open questions for Jason
+- Contact info for the old Mac: it only links to jayack.com and the shop for now.
+- Real sketches to scan for the book (it shows his shirt designs now), and his own voice for the buzzer (text only now)?
 1. Is the slower door right?
 2. Did OMA say yes?
 3. Remove the old (c) QUEENS tag from the public GitHub history (rounds 5 and 6)?

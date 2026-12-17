@@ -1,14 +1,18 @@
 // The way in: a rundown alley door. The loft is already running behind the picture,
 // so when the door swings open you are looking at the real room.
-import { ALLEY } from './content.js';
+import { ALLEY, BUZZER } from './content.js';
 
-export function createAlley({ root, time, calm }) {
+export function createAlley({ root, time, calm, onBuzz = () => {} }) {
   const $ = (id) => document.getElementById(id), street = $('street'), [W, H] = ALLEY.size, [x0, y0, x1, y1] = ALLEY.doorway;
   const hole = { x: x0 * W, y: y0 * H, w: (x1 - x0) * W, h: (y1 - y0) * H };
   const part = (id, name) => { const i = $(id); i.src = ALLEY.picture(time, name); return i.decode().catch(() => {}); };
   const pictures = part('shut').then(() => Promise.all([part('outside', 'open'), part('door', 'door'), ALLEY.flicker.includes(time) && part('dark', 'off')]));
   street.style.width = `${W}px`; street.style.height = `${H}px`;
   for (const e of [$('door'), $('enter')]) Object.assign(e.style, { left: `${hole.x}px`, top: `${hole.y}px`, width: `${hole.w}px`, height: `${hole.h}px` });
+
+  // press the buzzer and somebody yells back
+  let said = 0, quiet = 0; { const [a, b, c, d] = BUZZER.rect; Object.assign($('buzzer').style, { left: `${a * W - 14}px`, top: `${b * H - 14}px`, width: `${(c - a) * W + 28}px`, height: `${(d - b) * H + 28}px` }); Object.assign($('voice').style, { left: `${hole.x + hole.w / 2}px`, top: `${hole.y + hole.h * .42}px` }); }
+  $('buzzer').onclick = () => { onBuzz(); clearTimeout(quiet); const v = $('voice'); v.classList.remove('on'); setTimeout(() => { v.textContent = BUZZER.lines[said++ % BUZZER.lines.length]; v.classList.add('on'); quiet = setTimeout(() => v.classList.remove('on'), 3200); }, 800); };
 
   // fill the window, keeping the door in view on narrow screens
   let fit = { s: 1, x: 0, y: 0 }, moving = false;

@@ -3,6 +3,7 @@ import { createSound } from './sound.js';
 import { createSound as createTube } from './tube.js';
 import { createAlley } from './alley.js';
 import { DIRS, GAME_SIZE, createBlips, createGame } from './arcade.js';
+import { createFinds, createNoises } from './secrets.js';
 
 const $ = (id) => document.getElementById(id);
 const body = document.body, page = $('page');
@@ -92,7 +93,33 @@ const build = {
     (function frame(now = performance.now()) { game.step(Math.min(.05, Math.max(0, now - last) / 1000)); last = now; game.draw(); run = requestAnimationFrame(frame); })();
     addEventListener('keydown', keys); document.addEventListener('visibilitychange', away);
     cleanup = () => { cancelAnimationFrame(run); removeEventListener('keydown', keys); document.removeEventListener('visibilitychange', away); blips.close(); };
-    return [el('div', { className: 'arcade' }, c, el('div', {}, el('h1', { id: 'pageTitle', textContent: 'DeadMaus' }), el('p', { textContent: 'Eat every crumb and stay away from the cats. Grab a cheeseburger and you can eat them instead.' }), el('p', { textContent: 'Arrow keys or WASD to move. P to pause.' }), el('div', { className: 'keys' }, go1, hold, hush)))];
+    return [el('div', { className: 'arcade' }, c, el('div', {}, el('h1', { id: 'pageTitle', textContent: 'DeadMaus' }), el('p', { textContent: 'Eat all the cheese and stay away from the cats. Grab a cheeseburger and you can eat them instead.' }), el('p', { textContent: 'Arrow keys or WASD to move. P to pause.' }), el('div', { className: 'keys' }, go1, hold, hush)))];
+  },
+
+  async drums() {
+    const m = (await import('./drums.js')).drumMachine(el); cleanup = m.stop;
+    return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'Drum machine' }), el('div', {}, el('p', { textContent: 'Tap the squares to build a beat. Tap a name to hear that drum. Space starts and stops it, and your beat is saved for next time.' }))), m.node];
+  },
+
+  async pigeons() {
+    const { createPigeons } = await import('./pigeons.js'); if (!document.querySelector('#pixelFont')) document.head.append(el('link', { id: 'pixelFont', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500&display=swap' }));
+    const c = el('canvas', { tabIndex: 0 }), game = createPigeons(c, { sound: noise }); c.setAttribute('aria-label', 'Pigeon Patrol. Aim with the mouse or arrow keys and click or press space to shoot.');
+    const at = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 320, (e.clientY - r.top) / r.height * 240]; }, held = new Set();
+    c.onpointermove = (e) => game.aim(...at(e)); c.onpointerdown = (e) => { e.preventDefault(); c.focus({ preventScroll: true }); game.shoot(...at(e)); };
+    const keys = (e) => { if (e.target.closest('select,a')) return; const on = e.type === 'keydown'; if (e.key.startsWith('Arrow')) { e.preventDefault(); on ? held.add(e.key) : held.delete(e.key); } else if (on && !e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); game.shoot(...game.state.aim); } };
+    let run = 0, last = performance.now(); (function frame(now = performance.now()) { const dt = Math.min(.05, Math.max(0, now - last) / 1000), [x, y] = game.state.aim, v = 190 * dt; last = now; if (held.size) game.aim(Math.max(4, Math.min(316, x + v * (held.has('ArrowRight') - held.has('ArrowLeft')))), Math.max(4, Math.min(200, y + v * (held.has('ArrowDown') - held.has('ArrowUp'))))); if (!document.hidden) game.step(dt); game.draw(); run = requestAnimationFrame(frame); })();
+    addEventListener('keydown', keys); addEventListener('keyup', keys); cleanup = () => { cancelAnimationFrame(run); removeEventListener('keydown', keys); removeEventListener('keyup', keys); };
+    return [el('div', { className: 'tvset' }, el('div', { className: 'tube-glass' }, c), el('div', { className: 'knobs' }, el('i', {}), el('i', {}), el('b', {}))), el('div', { className: 'under-tv' }, el('h1', { id: 'pageTitle', textContent: 'Pigeon Patrol' }), el('p', { textContent: 'Shoo as many pigeons off the skyline as you can in 45 seconds. Hits in a row are worth more, and gold ones are worth a lot. Nobody gets hurt.' }))];
+  },
+
+  async mac() {
+    if (!document.querySelector('#pixelFont')) document.head.append(el('link', { id: 'pixelFont', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500&display=swap' }));
+    const m = (await import('./desk.js')).oldMac(el); cleanup = m.stop; return [el('h1', { id: 'pageTitle', className: 'unseen', textContent: 'The old Mac' }), m.node];
+  },
+
+  async book() {
+    const m = (await import('./desk.js')).designBook(el); cleanup = m.stop;
+    return [el('div', { className: 'lede' }, el('h1', { id: 'pageTitle', textContent: 'Design book' }), el('div', {}, el('p', { textContent: 'Artwork from my T-shirt line, in ink. Click a page to turn it.' }))), m.node];
   },
 
   index() {
@@ -101,6 +128,27 @@ const build = {
       el('ul', { className: 'index' }, ...PAGES.map((p) => el('li', {}, el('a', { href: `#${p.id}` }, el('h2', { textContent: p.title }), el('img', { src: thumb(p), alt: '', loading: 'lazy' })))))];
   },
 };
+
+/* ---------- hidden things ---------- */
+const noise = createNoises(), finds = createFinds({ el, dock: $('dock'), onAll: () => { loft?.gold(true); setTimeout(() => noise('secret'), 600); } });
+const SPRAY = { colors: [['Lime', '#b6f03c'], ['White', '#f4f2ed'], ['Pink', '#ff3d8b'], ['Orange', '#ff8a1f'], ['Blue', '#2fb4ff'], ['Purple', '#9b5cff'], ['Black', '#0b0b0e']], sizes: [['Thin', 12], ['Medium', 26], ['Fat', 48]] };
+function startSpray() {
+  const bar = $('spray'), pick = (set, b) => set.forEach((q) => q.setAttribute('aria-pressed', q === b));
+  const colors = SPRAY.colors.map(([n, c]) => { const b = el('button', { type: 'button', className: 'can', onclick: () => { loft.paint.color = c; pick(colors, b); } }); b.style.setProperty('--c', c); b.setAttribute('aria-label', n); return b; }), sizes = SPRAY.sizes.map(([n, v]) => { const b = el('button', { type: 'button', className: 'btn', textContent: n, onclick: () => { loft.paint.size = v; pick(sizes, b); } }); return b; });
+  bar.replaceChildren(el('div', {}, ...colors), el('div', {}, ...sizes), el('div', {}, el('button', { type: 'button', className: 'btn', textContent: 'Undo', onclick: () => loft.paint.undo() }), el('button', { type: 'button', className: 'btn', textContent: 'Clear', onclick: () => loft.paint.clear() }), el('button', { type: 'button', className: 'btn btn-main', textContent: 'Done', onclick: stopSpray })));
+  colors[0].click(); sizes[1].click(); bar.hidden = false; deck.hidden = true; body.classList.add('painting'); $('hint').classList.add('gone'); loft.spray(true); finds.say('Paint the wall. Only you will see it.', 4200);
+}
+function stopSpray() { $('spray').hidden = true; body.classList.remove('painting'); loft.spray(false); $('view').focus({ preventScroll: true }); }
+function party() { if (!inside || !loft) return; const on = loft.party(); if (on) { noise('secret'); finds.found('party') || finds.say('Party mode. Same code turns it off.'); if (!sound.playing && own) spin(sound.index); } else finds.say('Party’s over.'); }
+const TOYS = { // what happens when you click something in the room
+  deck: () => { openDeck(); finds.found('deck'); }, paint: () => { startSpray(); finds.found('paint'); },
+  bat: () => { noise('lamp'); loft.face([-3.9, 2.35, .25]); loft.bat(); setTimeout(() => finds.found('bat'), 2600); },
+  mets: () => { noise('bat'); noise('crowd'); loft.face([-3.9, 2.2, .1]); loft.fireworks(); finds.found('mets') || finds.say('That one is in the river.'); },
+  sign: () => { noise('switch'); loft.sign(); finds.found('sign'); },
+};
+const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; let typed = [], taps = [];
+addEventListener('keydown', (e) => { if (!page.hidden || !inside) return; typed = [...typed, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-CODE.length); if (typed.join() === CODE.join()) { typed = []; party(); } });
+$('logo').onclick = () => { const t = performance.now(); taps = [...taps.filter((q) => t - q < 2200), t]; if (taps.length >= 5) { taps = []; party(); } };
 
 /* ---------- the record player ---------- */
 const deck = $('deck'), own = OWN_MUSIC, sound = own ? createSound() : createTube($('tube')), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -138,8 +186,9 @@ $('deckClose').onclick = () => {
 const menu = el('select', { 'aria-label': 'Go to', onchange: () => { location.hash = menu.value; } }, el('option', { value: 'work', textContent: 'All the work' }), ...PAGES.map((p) => el('option', { value: p.id, textContent: p.title })));
 $('nav').append(menu);
 
+const HIDDEN = { arcade: 'DeadMaus', drums: 'Drum machine', pigeons: 'Pigeon Patrol', mac: 'The old Mac', book: 'Design book' }; // pages you only reach by finding them
 async function go() {
-  const [id, filter] = decodeURIComponent(location.hash.slice(1)).split('/'), p = id === 'arcade' ? { id, kind: 'arcade', title: 'DeadMaus' } : PAGES.find((x) => x.id === id), mine = ++trip;
+  const [id, filter] = decodeURIComponent(location.hash.slice(1)).split('/'), p = HIDDEN[id] ? { id, kind: id, title: HIDDEN[id] } : PAGES.find((x) => x.id === id), mine = ++trip;
   cleanup?.(); cleanup = null;
   if (!p && id !== 'work') { // back to the loft
     if (page.hidden) return;
@@ -155,10 +204,11 @@ async function go() {
   }
   const first = page.hidden;
   if (first) { body.classList.add('leaving'); $('loft').inert = true; await wait(480); if (mine !== trip) return; }
-  $('pageBody').replaceChildren(...build[p ? p.kind || 'standard' : 'index'](p, filter).filter(Boolean));
-  sound.hold(!!p && (p.kind === 'tv' || !!p.video)); // videos have their own sound
+  const made = await build[p ? p.kind || 'standard' : 'index'](p, filter); if (mine !== trip) return;
+  $('pageBody').replaceChildren(...made.filter(Boolean)); $('pageBody').className = `page-body${p && HIDDEN[p.id] ? ` play-${p.id}` : ''}`;
+  sound.hold(!!p && (p.kind === 'tv' || !!p.video || p.kind === 'drums')); // videos have their own sound
   $('credits').hidden = !!p;
-  menu.value = p ? p.id : 'work'; menu.hidden = id === 'arcade';
+  menu.value = p ? p.id : 'work'; menu.hidden = !!HIDDEN[id]; if (HIDDEN[id]) finds.found(id);
   document.title = `${p ? p.title : 'All the work'} | Jason Ackerman`;
   page.hidden = false; page.scrollTop = 0;
   void page.offsetWidth; // let the fade start from the beginning
@@ -169,7 +219,7 @@ async function go() {
 addEventListener('hashchange', go);
 $('back').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); go(); if (!inside && loft) enter(true); };
 addEventListener('popstate', () => { if (!location.hash) go(); });
-addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!deck.hidden && !deck.classList.contains('mini')) $('deckClose').click(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!page.hidden) $('back').click(); else if (!$('spray').hidden) stopSpray(); else if (!deck.hidden && !deck.classList.contains('mini')) $('deckClose').click(); });
 
 /* ---------- time of day ---------- */
 // Uses only the visitor's clock: estimates sunrise and sunset for the season.
@@ -187,7 +237,7 @@ if (!fixed) setInterval(() => loft?.setTime(localTime()), 60000);
 
 /* ---------- start ---------- */
 const startTime = fixed ? asked : localTime();
-const alley = createAlley({ root: $('alley'), time: startTime, calm });
+const alley = createAlley({ root: $('alley'), time: startTime, calm, onBuzz: () => { noise('buzzer'); finds.found('buzzer'); } });
 let ready = false, knocked = false;
 $('loft').inert = true; // nothing inside can be reached until the door opens
 
@@ -209,11 +259,12 @@ go();
 try {
   const { createLoft } = await import('./studio.js');
   loft = await createLoft({
-    canvas: $('view'), pins: $('pins'), list: PINS, time: startTime, sound,
-    onPick: (p, b) => { lastPin = b; if (p.id === 'deck') openDeck(); else if (p.id === 'arcade') location.hash = 'arcade'; else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
+    canvas: $('view'), pins: $('pins'), list: PINS, time: startTime, sound, noise,
+    onPick: (p, b) => { lastPin = b; if (TOYS[p.id]) TOYS[p.id](); else if (HIDDEN[p.id]) location.hash = p.id; else location.hash = p.filter ? `${p.page}/${p.filter}` : p.page; },
     onMove: () => { $('hint').classList.add('gone'); $('hello').classList.remove('on'); },
   });
   if (!page.hidden) loft.pause(true);
+  if (finds.all) loft.gold(true);
   ready = true; $('skip').hidden = false;
   $('knock').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap the door' : 'Click the door';
   if (knocked) enter();

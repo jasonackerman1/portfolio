@@ -38,11 +38,46 @@ export const PINS = [
   { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
 ];
 
-// Hidden things to click. No label: the pointer changes, and the turntables light up.
-// box: the corner nearest zero and the far corner, in meters. at: where to look when reached by keyboard.
+// Hidden things to click. No label: the pointer changes, and some of them react.
+// box: two opposite corners, in meters. at: where to look when reached by keyboard.
 export const SECRETS = [
   { id: 'deck', label: 'Play a record', box: [[-3.62, 0, 2.80], [-1.68, 1.30, 3.30]], at: [-2.66, 1.0, 3.05] },
   { id: 'arcade', label: 'Play DeadMaus, the arcade game', box: [[-3.90, 0, -2.84], [-3.02, 1.74, -2.02]], at: [-3.46, 1.0, -2.43] },
+  { id: 'bat', label: 'Batman', box: [[-2.65, .50, -3.20], [-2.49, .67, -3.04]], at: [-2.57, .58, -3.12] },
+  { id: 'drums', label: 'Play the drum machine', box: [[-2.31, .22, -1.03], [-1.97, .38, -.57]], at: [-2.14, .30, -.80] },
+  { id: 'paint', label: 'Spray paint the wall', box: [[-1.18, 0, 2.50], [-.56, .32, 2.96]], at: [-.9, .15, 2.75] },
+  { id: 'pigeons', label: 'Light gun', box: [[-3.0, 1.90, -3.47], [-2.56, 2.18, -3.37]], at: [-2.78, 2.04, -3.42] },
+  { id: 'pigeons', label: 'Old TV', box: [[-3.26, .50, -3.41], [-2.67, .97, -2.93]], at: [-2.96, .73, -3.0] },
+  { id: 'mac', label: 'Old Mac', box: [[1.13, .74, -3.28], [1.53, 1.12, -2.88]], at: [1.33, .92, -3.0] },
+  { id: 'book', label: 'Design book', box: [[-1.06, .74, -2.96], [-.64, .82, -2.66]], at: [-.84, .77, -2.81] },
+  { id: 'mets', label: 'Mets banner', box: [[-3.93, 2.08, -2.57], [-3.80, 2.92, -1.97]], at: [-3.89, 2.5, -2.27] },
+  { id: 'sign', label: 'Neon switch', box: [[-3.18, 2.40, -3.52], [-2.50, 3.08, -3.36]], at: [-2.84, 2.74, -3.44] },
+];
+// What counts toward "found", with a nudge for the ones still hidden.
+export const FINDS = [
+  { id: 'deck', name: 'the turntables', what: 'Plays the mix.', hint: 'Every loft needs a soundtrack.' },
+  { id: 'arcade', name: 'DeadMaus', what: 'The arcade game.', hint: 'Someone left a game running.' },
+  { id: 'bat', name: 'the Bat-Signal', what: 'Lights up the skyline.', hint: 'A small hero stands by the old TV.' },
+  { id: 'drums', name: 'the drum machine', what: 'Make your own beat.', hint: 'The coffee table keeps time.' },
+  { id: 'paint', name: 'the spray cans', what: 'Tag the wall.', hint: 'Somebody forgot to clean up after painting.' },
+  { id: 'pigeons', name: 'Pigeon Patrol', what: 'The light gun game.', hint: 'Orange, plastic, and from 1984.' },
+  { id: 'mac', name: 'the old Mac', what: 'Says hello.', hint: 'The oldest computer on the desk still boots.' },
+  { id: 'book', name: 'the design book', what: 'Flip through it.', hint: 'An open book is an invitation.' },
+  { id: 'mets', name: 'a home run', what: 'Fireworks over the river.', hint: 'Cheer for the home team.' },
+  { id: 'sign', name: 'the neon switch', what: 'Turns the sign off and on.', hint: 'Lights out for the mouse.' },
+  { id: 'buzzer', name: 'the buzzer', what: 'Out in the alley.', hint: 'You walked right past it on the way in.' },
+  { id: 'party', name: 'party mode', what: 'Up, up, down, down...', hint: 'Gamers know the code. On a phone, tap the logo five times.' },
+];
+// What someone yells back when you press the buzzer outside.
+export const BUZZER = { rect: [.5391, .5587, .5668, .6365], lines: ['Who is it?', 'It’s open. Push hard.', 'We don’t want any.', 'Is that the pizza? Come up!', 'You know that’s not a piano, right?', 'OK, now you’re just doing it for fun.'] };
+// The designs in the book on the desk. Pictures are in img/sketch/.
+export const DESIGNS = [['DeadMaus', 'deadmaus'], ['SplatMaus', 'splatmaus'], ['DeadMeat', 'deadmeat'], ['SelfMade', 'selfmade'], ['Think', 'think'], ['Hater Hater Motivator', 'haterhater'], ['Meet the Villains', 'meetthevillians'], ['MindBlown', 'mindblown'], ['MT', 'MT']].map(([name, image]) => ({ name, image }));
+// What is on the old Mac. links: [words, address].
+export const MAC = [
+  { id: 'hello', name: 'Read me', icon: 'doc', text: ['Hi, I’m Jason. I design, animate, and build things people learn from.', 'I’ve made touchscreens for Mercedes-Benz showrooms, training videos, dashboards, brands for small businesses, a T-shirt line, and apps for travel baseball.', 'I also made this loft. There’s more hiding in it than you think.'] },
+  { id: 'work', name: 'Work', icon: 'folder', links: [['Mercedes-Benz', '#amg'], ['Videos', '#videos'], ['Branding and websites', '#branding'], ['Dashboards', '#dashboards'], ['Apps', '#apps'], ['Mindless Tees', '#shop'], ['The Way I Am', '#gallery']] },
+  { id: 'contact', name: 'Say hi', icon: 'mail', text: ['The best way to reach me is through my site.'], links: [['jayack.com', 'https://www.jayack.com/'], ['Mindless Tees on Storenvy', 'https://mindlesstees.storenvy.com/']] },
+  { id: 'trash', name: 'Trash', icon: 'trash', text: ['One guitar. Two mannequins with no heads. A room full of brick walls. Some posters nobody liked.'] },
 ];
 // The glass of the arcade cabinet, where the game's demo plays: top left, top right, bottom right, bottom left.
 export const CABINET = [[-3.7257, 1.0785, -2.3441], [-3.6371, 1.0785, -2.6529], [-3.339, 0.7861, -2.5674], [-3.4276, 0.7861, -2.2587]];
