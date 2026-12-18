@@ -133,9 +133,9 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
   let spraying = false; const wallSpot = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const { origin: o, direction: d } = ray.ray; if (d.z < .05) return null; const k = (3.3 - o.z) / d.z; return [(3.9 - o.x - d.x * k) / 7.8 * 1560, (3.4 - o.y - d.y * k) / 3.4 * 680]; };
   async function show(what) { const borrowed = real !== 'night' || dark; if (borrowed) await nightfall(); sky[what](); const wait = setInterval(() => { if (sky.busy) return; clearInterval(wait); if (dark) daybreak(); }, 1200); }
 
-  /* ---------- hidden things to click ---------- */
-  let hot = null;
-  const boxes = SECRETS.map((q) => ({ q, box: new THREE.Box3(new THREE.Vector3(...q.box[0]), new THREE.Vector3(...q.box[1])) })), ray = new THREE.Raycaster(), hit = new THREE.Vector3();
+  /* ---------- things to click: nothing is labeled, you find them by pointing ---------- */
+  let hot = null; const key = (q) => q.id || q.page;
+  const boxes = [...list, ...SECRETS].map((q) => ({ q, box: new THREE.Box3(new THREE.Vector3(...q.box[0]), new THREE.Vector3(...q.box[1])) })), ray = new THREE.Raycaster(), hit = new THREE.Vector3();
   const under = (e) => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); let best = null, near = 1e9; for (const { q, box } of boxes) if (ray.ray.intersectBox(box, hit)) { const k = hit.distanceToSquared(EYE); if (k < near) { near = k; best = q; } } return best; };
   const warm = (id) => { hot = id; canvas.classList.toggle('found', !!id); };
 
@@ -155,12 +155,13 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
   }
 
   /* ---------- pins ---------- */
-  const marks = [...list, ...SECRETS.map((q) => ({ ...q, secret: true }))].map((s) => {
+  // One invisible button per thing, so the keyboard can reach them too; the name shows only on keyboard focus or when pointed out.
+  const marks = [...list, ...SECRETS].map((s) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = s.secret ? 'pin secret' : 'pin'; b.innerHTML = '<span></span>'; b.firstChild.textContent = s.label;
+    b.type = 'button'; b.className = 'pin secret'; b.innerHTML = '<span></span>'; b.firstChild.textContent = s.label;
     b.onclick = () => onPick(s, b);
-    b.onfocus = () => { if (b.matches(':focus-visible')) { glide({ ...aim(s.at) }, 700); if (s.secret) warm(s.id); } };
-    if (s.secret) b.onblur = () => warm(null);
+    b.onfocus = () => { if (b.matches(':focus-visible')) { glide({ ...aim(s.at) }, 700); warm(key(s)); } };
+    b.onblur = () => warm(null);
     pins.append(b);
     return { b, s, p: new THREE.Vector3(...s.at) };
   });
@@ -172,7 +173,7 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
       const off = v.z > 1 || Math.abs(v.x) > 1.25 || Math.abs(v.y) > 1.2;
       // Keyboard users can still tab to a pin that is out of view.
       m.b.style.opacity = off ? 0 : '';
-      m.b.style.pointerEvents = off || m.s.secret ? 'none' : '';
+      m.b.style.pointerEvents = 'none';
       if (!off) m.b.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-50%)`;
     }
   }
@@ -213,7 +214,7 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
   });
   canvas.addEventListener('pointermove', (e) => {
     if (drag?.spray) { if (e.pointerId === drag.id) for (const q of e.getCoalescedEvents?.() || [e]) { const p = wallSpot(q); if (p) paint.to(...p); } return; }
-    if (live && !drag && !spraying && e.pointerType === 'mouse') warm(under(e)?.id || null);
+    if (live && !drag && !spraying && e.pointerType === 'mouse') { const q = under(e); warm(q ? key(q) : null); }
     if (!live || !drag) return;
     if (e.pointerId !== drag.id) return;
     const k = cam.fov * Math.PI / 180 / innerHeight, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k, dt = Math.max(8, e.timeStamp - drag.t) / 1000;
@@ -226,7 +227,7 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
     const d = drag; drag = null; canvas.classList.remove('dragging'); if (d.spray) { paint.up(); return; }
     if (e.timeStamp - d.t > 90 || calm) vy = vp = 0;
     vy = Math.max(-4, Math.min(4, vy)); vp = Math.max(-2, Math.min(2, vp));
-    if (!d.moved) { vy = vp = 0; const q = e.type === 'pointerup' && under(e); if (q) { warm(q.id); onPick(q, marks.find((m) => m.s === q || m.s.label === q.label).b); if (e.pointerType !== 'mouse') setTimeout(() => warm(null), 900); } }
+    if (!d.moved) { vy = vp = 0; const q = e.type === 'pointerup' && under(e); if (q) { warm(key(q)); onPick(q, marks.find((m) => m.s === q).b); if (e.pointerType !== 'mouse') setTimeout(() => warm(null), 900); } }
   };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
   canvas.addEventListener('pointerleave', () => warm(null));
@@ -249,6 +250,8 @@ export async function createLoft({ canvas, pins, list, time, sound, noise, onPic
     sign(on = !lit) { lit = on; flipped = performance.now() / 1000; return lit; }, gold(on) { gold = on; },
     party(on = !party) { party = on; return party; },
     face(at, ms = 1100) { glide({ ...aim(at) }, ms); },
+    // turn to something and show its name for a moment (from the list behind the i)
+    point(id) { const m = marks.find((q) => key(q.s) === id); if (!m) return false; glide({ ...aim(m.s.at) }, calm ? 1 : 900); m.b.classList.remove('show'); void m.b.offsetWidth; m.b.classList.add('show'); clearTimeout(m.t); m.t = setTimeout(() => m.b.classList.remove('show'), 3600); return true; },
     spray(on) { spraying = on; warm(null); canvas.classList.toggle('spraying', on); if (on) glide({ ...aim([.1, 1.75, 3.3]) }, 1200); },
   };
 }

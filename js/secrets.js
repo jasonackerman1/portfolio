@@ -1,21 +1,24 @@
-// Keeps track of what a visitor has found. The count stays hidden until the first find.
+// Keeps track of what a visitor has found. A small "i" opens the list of everything you can click,
+// with a check by what you've already tried. Tap a row and the room turns to it.
 import { FINDS } from './content.js';
 
-export function createFinds({ el, dock, onAll }) {
+export function createFinds({ el, dock, onAll, onPoint, foot = '' }) {
   let got = new Set(); try { got = new Set(JSON.parse(localStorage.getItem('loft-finds') || '[]').filter((q) => FINDS.some((f) => f.id === q))); } catch { /* start fresh */ }
-  const button = el('button', { type: 'button', className: 'finds', hidden: true }), list = el('ul', {}), card = el('div', { className: 'finds-card', hidden: true }, el('h2', { textContent: 'Hidden in the loft' }), list), toast = el('p', { className: 'toast', role: 'status' }); let timer = 0;
-  dock.append(card, button, toast); button.setAttribute('aria-expanded', 'false');
+  const button = el('button', { type: 'button', className: 'finds', textContent: 'i' }), list = el('div', {}), card = el('div', { className: 'finds-card', hidden: true, id: 'findsCard' }, el('h2', { textContent: 'In the loft' }), el('p', { className: 'finds-how', textContent: 'Everything here can be clicked. Tap a name to see where it is.' }), list, foot), toast = el('p', { className: 'toast', role: 'status' }); let timer = 0;
+  dock.append(card, button, toast); button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', 'findsCard'); button.setAttribute('aria-label', 'What you can click in the loft');
   const flip = (on) => { card.hidden = !on; button.setAttribute('aria-expanded', on); }; button.onclick = () => flip(card.hidden);
-  addEventListener('pointerdown', (e) => { if (!card.hidden && !e.target.closest('.finds,.finds-card')) flip(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') flip(false); });
-  function paint() { button.hidden = !got.size; button.textContent = `${got.size} of ${FINDS.length} found`; list.replaceChildren(...FINDS.map((f) => el('li', { className: got.has(f.id) ? 'got' : '' }, el('b', { textContent: got.has(f.id) ? f.name : 'Not found yet' }), el('span', { textContent: got.has(f.id) ? f.what : f.hint })))); }
+  addEventListener('pointerdown', (e) => { if (!card.hidden && !e.target.closest('.finds,.finds-card')) flip(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { flip(false); button.focus(); } });
+  const row = (f) => { const b = el('button', { type: 'button', className: got.has(f.id) ? 'got' : '', onclick: () => { if (onPoint(f.id)) flip(false); } }, el('i', { 'aria-hidden': 'true' }), el('b', { textContent: f.name }), el('span', { textContent: f.what })); b.setAttribute('aria-label', `${f.name}${got.has(f.id) ? ', done' : ''}. ${f.what}`); return el('li', {}, b); };
+  function paint() { const n = FINDS.filter((f) => got.has(f.id)).length; button.classList.toggle('all', n === FINDS.length); list.replaceChildren(el('h3', { textContent: 'The work' }), el('ul', {}, ...FINDS.filter((f) => !f.hidden).map(row)), el('h3', { textContent: 'For fun' }), el('ul', {}, ...FINDS.filter((f) => f.hidden).map(row))); }
   function say(t, ms = 3800) { toast.textContent = t; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), ms); }
+  const fun = () => FINDS.filter((f) => f.hidden).every((f) => got.has(f.id));
   paint();
   return {
-    say, get all() { return got.size === FINDS.length; },
-    found(id) {
-      const f = FINDS.find((q) => q.id === id); if (!f || got.has(id)) return false;
-      got.add(id); try { localStorage.setItem('loft-finds', JSON.stringify([...got])); } catch { /* private window */ }
-      paint(); const all = got.size === FINDS.length; say(all ? 'You found everything. Look up at the neon.' : `You found ${f.name}. ${got.size} of ${FINDS.length}.`, all ? 8000 : 3800); if (all) onAll(); return true;
+    say, get all() { return fun(); },
+    found(id) { // quietly: no pop-up, just a check in the list
+      if (!FINDS.some((q) => q.id === id) || got.has(id)) return false;
+      const before = fun(); got.add(id); try { localStorage.setItem('loft-finds', JSON.stringify([...got])); } catch { /* private window */ }
+      paint(); if (!before && fun()) onAll(); return true;
     },
   };
 }

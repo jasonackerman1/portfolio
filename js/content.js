@@ -29,16 +29,16 @@ export const SCREENS = [
 
 // The labels floating in the room. page: which page below it opens.
 export const PINS = [
-  { page: 'dashboards', label: 'Dashboards', at: [-0.93, 1.44, -3.0] },
-  { page: 'branding', label: 'Branding and websites', at: [0, 1.53, -3.12] },
-  { page: 'apps', label: 'Apps', at: [0.86, 1.59, -3.02] },
-  { page: 'amg', label: 'Mercedes-Benz', at: [3.5, 0.28, -2.22] },
-  { page: 'videos', label: 'Videos', at: [3.8, 0.86, -1.33] },
-  { page: 'gallery', label: 'The Way I Am', at: [2.86, 1.42, -3.42] },
-  { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.56, 1.80] },
+  { page: 'dashboards', label: 'Dashboards', at: [-0.93, 1.11, -3.0], box: [[-1.26, .86, -3.18], [-.60, 1.36, -2.86]] },
+  { page: 'branding', label: 'Branding and websites', at: [0, 1.14, -3.12], box: [[-.58, .88, -3.20], [.58, 1.40, -3.06]] },
+  { page: 'apps', label: 'Apps', at: [0.86, 1.16, -3.02], box: [[.67, .84, -3.14], [1.05, 1.48, -2.94]] },
+  { page: 'amg', label: 'Mercedes-Benz', at: [3.6, 0.55, -2.22], box: [[3.18, .38, -2.68], [3.95, .80, -1.78]] },
+  { page: 'videos', label: 'Videos', at: [3.8, 0.86, -1.33], box: [[3.78, .02, -2.80], [3.93, 1.68, .14]] },
+  { page: 'gallery', label: 'The Way I Am', at: [2.86, 1.96, -3.42], box: [[1.96, 1.50, -3.52], [3.76, 2.44, -3.36]] },
+  { page: 'shop', label: 'Mindless Tees', at: [1.29, 0.90, 2.2], box: [[-.55, 0, 1.45], [3.30, 1.90, 3.30]] },
 ];
 
-// Hidden things to click. No label: the pointer changes, and some of them react.
+// More things to click. Nothing in the room is labeled: the pointer changes, and some of them react.
 // box: two opposite corners, in meters. at: where to look when reached by keyboard.
 export const SECRETS = [
   { id: 'deck', label: 'Turntables: music on or off', box: [[-3.62, 0, 2.80], [-1.68, 1.30, 3.30]], at: [-2.66, 1.0, 3.05] },
@@ -55,18 +55,25 @@ export const SECRETS = [
 ];
 // What counts toward "found", with a nudge for the ones still hidden.
 export const FINDS = [
-  { id: 'deck', name: 'the turntables', what: 'Plays the mix.', hint: 'Every loft needs a soundtrack.' },
-  { id: 'arcade', name: 'DeadMaus', what: 'The arcade game.', hint: 'Someone left a game running.' },
-  { id: 'bat', name: 'the Bat-Signal', what: 'Lights up the skyline.', hint: 'A small hero stands by the old TV.' },
-  { id: 'drums', name: 'the drum machine', what: 'Make your own beat.', hint: 'The coffee table keeps time.' },
-  { id: 'paint', name: 'the spray cans', what: 'Tag the wall.', hint: 'Somebody forgot to clean up after painting.' },
-  { id: 'pigeons', name: 'Pigeon Patrol', what: 'The light gun game.', hint: 'Orange, plastic, and from 1984.' },
-  { id: 'mac', name: 'the old Mac', what: 'Says hello.', hint: 'The oldest computer on the desk still boots.' },
-  { id: 'book', name: 'the design book', what: 'Flip through it.', hint: 'An open book is an invitation.' },
-  { id: 'mets', name: 'a home run', what: 'Fireworks over the river.', hint: 'Cheer for the home team.' },
-  { id: 'sign', name: 'the neon switch', what: 'Turns the sign off and on.', hint: 'Lights out for the mouse.' },
-  { id: 'buzzer', name: 'the buzzer', what: 'Out in the alley.', hint: 'You walked right past it on the way in.' },
-  { id: 'party', name: 'party mode', what: 'Up, up, down, down...', hint: 'Gamers know the code. On a phone, tap the logo five times.' },
+  { id: 'dashboards', name: 'Dashboards', what: 'On the desk.' },
+  { id: 'branding', name: 'Branding and websites', what: 'The big screen.' },
+  { id: 'apps', name: 'Apps I built', what: 'The baseball poster.' },
+  { id: 'amg', name: 'Mercedes-Benz work', what: 'The model AMG GT R.' },
+  { id: 'videos', name: 'Videos', what: 'The video wall.' },
+  { id: 'gallery', name: 'The Way I Am', what: 'The framed collages.' },
+  { id: 'shop', name: 'Mindless Tees', what: 'The store.' },
+  { id: 'deck', name: 'The turntables', what: 'Music on and off. Double-click skips a song.', hidden: true },
+  { id: 'arcade', name: 'DeadMaus', what: 'The arcade game.', hidden: true },
+  { id: 'bat', name: 'The Bat-Signal', what: 'Lights up the skyline.', hidden: true },
+  { id: 'drums', name: 'The drum machine', what: 'Make your own beat.', hidden: true },
+  { id: 'paint', name: 'The spray cans', what: 'Tag the wall.', hidden: true },
+  { id: 'pigeons', name: 'Pigeon Patrol', what: 'The light gun game.', hidden: true },
+  { id: 'mac', name: 'The old Mac', what: 'Says hello.', hidden: true },
+  { id: 'book', name: 'The design book', what: 'Flip through it.', hidden: true },
+  { id: 'mets', name: 'A home run', what: 'Fireworks over the river.', hidden: true },
+  { id: 'sign', name: 'The neon switch', what: 'Turns the sign off and on.', hidden: true },
+  { id: 'buzzer', name: 'The buzzer', what: 'Out in the alley, by the door.', hidden: true },
+  { id: 'party', name: 'Party mode', what: 'Up, up, down, down, left, right, left, right, B, A. On a phone, tap the logo five times.', hidden: true },
 ];
 // What someone yells back when you press the buzzer outside.
 /** each line has a recording: sfx/buzzer-1.mp3, -2 and so on (made by _room-source/voice.py) */
